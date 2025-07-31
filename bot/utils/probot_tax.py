@@ -77,12 +77,13 @@ class ProBotTax:
                 raise ValueError("مبلغ غير صالح")
             amount = parsed_amount
         
-        # نسبة ضريبة ثابتة 5% على جميع تحويلات الكريديت
+        # نسبة ضريبة مثل ProBot: 5% من المبلغ المحول
+        # ProBot: عند طلب تحويل 10500 → ضريبة 525، صافي 9975
         tax_rate = 0.05  # 5%
         
-        # حساب الضريبة والمبلغ النهائي
+        # حساب الضريبة مثل ProBot (من المبلغ المدخل)
         tax_amount = int(amount * tax_rate)
-        final_amount = amount + tax_amount
+        final_amount = amount  # المبلغ المطلوب هو ما أدخله المستخدم
         
         return amount, tax_rate, tax_amount, final_amount
     
