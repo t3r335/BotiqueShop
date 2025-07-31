@@ -33,11 +33,19 @@ class ProBotTax:
         # إزالة المسافات والفواصل
         amount_str = amount_str.replace(" ", "").replace(",", "").lower()
         
-        # البحث عن الأرقام والاختصارات
-        pattern = r'^(\d+(?:\.\d+)?)\s*([km]?)$'
+        # البحث عن الأرقام والاختصارات (مع دعم المليار)
+        pattern = r'^(\d+(?:\.\d+)?)\s*([kmb]?)$'
         match = re.match(pattern, amount_str)
         
         if not match:
+            # محاولة البحث عن كلمات عربية للمليار
+            if 'مليار' in amount_str or 'billion' in amount_str:
+                # استخراج الرقم قبل كلمة مليار
+                number_pattern = r'(\d+(?:\.\d+)?)\s*(?:مليار|billion)'
+                number_match = re.search(number_pattern, amount_str)
+                if number_match:
+                    return int(float(number_match.group(1)) * 1000000000)
+            
             # محاولة تحليل رقم عادي
             try:
                 return int(float(amount_str))
@@ -52,6 +60,8 @@ class ProBotTax:
             return int(number * 1000)
         elif unit == 'm':
             return int(number * 1000000)
+        elif unit == 'b':
+            return int(number * 1000000000)
         else:
             return int(number)
     
