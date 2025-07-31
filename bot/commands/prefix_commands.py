@@ -273,13 +273,45 @@ class PrefixCommands(commands.Cog):
     
     @commands.Cog.listener()
     async def on_message(self, message):
-        """Handle feedback messages"""
+        """Handle feedback messages and tax command without prefix"""
         try:
             # Ignore bot messages
             if message.author.bot:
                 return
             
-            # Check if message is in feedback channel
+            # Handle tax command without prefix
+            if message.content.lower().startswith('tax '):
+                # استخراج المبلغ
+                try:
+                    amount_text = message.content[4:].strip()  # إزالة "tax "
+                    if not amount_text:
+                        return
+                except:
+                    return
+                
+                # التحقق من الصلاحيات والقنوات
+                is_ticket = message.channel.name.startswith('ticket-')
+                is_allowed_channel = message.channel.id in self.bot.config.get('allowed_tax_channels', [])
+                has_admin_role = any(role.name.lower() in ['administration', 'administrator', 'admin'] 
+                                   for role in message.author.roles)
+                
+                # السماح إذا كان في تكت، قناة مسموح بها، أو لديه رتبة إدارية
+                if not (is_ticket or is_allowed_channel or has_admin_role):
+                    return
+                
+                try:
+                    original, rate, tax, final = ProBotTax.calculate_tax(amount_text)
+                    
+                    # إرسال المبلغ المطلوب للتحويل
+                    await message.channel.send(f"**{ProBotTax.format_amount(final)}**")
+                    
+                except Exception as e:
+                    logging.error(f"خطأ في أمر tax: {e}")
+                    await message.channel.send("❌")
+                
+                return
+            
+            # Handle feedback messages
             feedback_channel_id = self.bot.config.get('feedback_channel_id')
             if not feedback_channel_id or message.channel.id != feedback_channel_id:
                 return
@@ -302,7 +334,7 @@ class PrefixCommands(commands.Cog):
                 await self.bot.logging_manager.log_feedback(message.author, message.content)
             
         except Exception as e:
-            logging.error(f"خطأ في معالجة رسالة التقييم: {e}")
+            logging.error(f"خطأ في معالجة الرسالة: {e}")
     
     @commands.command(name="commission", aliases=["عمولة"])
     @require_role("staff")
@@ -343,10 +375,13 @@ class PrefixCommands(commands.Cog):
             )
             
             # إجمالي الإحصائيات
-            total_sales = total_stats[0] or 0
-            total_commission = total_stats[1] or 0
-            total_net = total_stats[2] or 0
-            total_count = total_stats[3] or 0
+            if total_stats:
+                total_sales = total_stats[0] or 0
+                total_commission = total_stats[1] or 0
+                total_net = total_stats[2] or 0
+                total_count = total_stats[3] or 0
+            else:
+                total_sales = total_commission = total_net = total_count = 0
             
             embed.add_field(
                 name="📈 الإحصائيات الإجمالية",
@@ -355,10 +390,13 @@ class PrefixCommands(commands.Cog):
             )
             
             # إحصائيات الشهر الحالي
-            month_sales = month_stats[0] or 0
-            month_commission = month_stats[1] or 0
-            month_net = month_stats[2] or 0
-            month_count = month_stats[3] or 0
+            if month_stats:
+                month_sales = month_stats[0] or 0
+                month_commission = month_stats[1] or 0
+                month_net = month_stats[2] or 0
+                month_count = month_stats[3] or 0
+            else:
+                month_sales = month_commission = month_net = month_count = 0
             
             embed.add_field(
                 name="📅 هذا الشهر",
@@ -417,45 +455,7 @@ class PrefixCommands(commands.Cog):
             logging.error(f"خطأ في أمر setcommission: {e}")
             await ctx.send("❌ حدث خطأ أثناء تحديث نسبة العمولة.")
     
-    @commands.Cog.listener()
-    async def on_message(self, message):
-        """التعامل مع أمر tax بدون بريفكس"""
-        
-        # تجاهل رسائل البوت
-        if message.author.bot:
-            return
-        
-        # التحقق من أن الرسالة تبدأ بـ "tax"
-        if not message.content.lower().startswith('tax '):
-            return
-        
-        # استخراج المبلغ
-        try:
-            amount_text = message.content[4:].strip()  # إزالة "tax "
-            if not amount_text:
-                return
-        except:
-            return
-        
-        # التحقق من الصلاحيات والقنوات
-        is_ticket = message.channel.name.startswith('ticket-')
-        is_allowed_channel = message.channel.id in self.bot.config.get('allowed_tax_channels', [])
-        has_admin_role = any(role.name.lower() in ['administration', 'administrator', 'admin'] 
-                           for role in message.author.roles)
-        
-        # السماح إذا كان في تكت، قناة مسموح بها، أو لديه رتبة إدارية
-        if not (is_ticket or is_allowed_channel or has_admin_role):
-            return
-        
-        try:
-            original, rate, tax, final = ProBotTax.calculate_tax(amount_text)
-            
-            # إرسال المبلغ المطلوب للتحويل (الأصلي + الضريبة)
-            await message.channel.send(f"**{ProBotTax.format_amount(final)}**")
-            
-        except Exception as e:
-            logging.error(f"خطأ في أمر tax: {e}")
-            await message.channel.send("❌")
+
     
     @commands.command(name="taxcalc", aliases=["حساب_ضريبة"])
     async def tax_calculator(self, ctx, *, amount: str):
@@ -580,7 +580,8 @@ class PrefixCommands(commands.Cog):
     async def add_tax_channel(self, ctx, channel: discord.TextChannel = None):
         """إضافة قناة مسموح بها لأوامر الضريبة (للإدارة فقط)"""
         try:
-            channel = channel or ctx.channel
+            if channel is None:
+                channel = ctx.channel
             
             allowed_channels = self.bot.config.get('allowed_tax_channels', [])
             
@@ -602,7 +603,8 @@ class PrefixCommands(commands.Cog):
     async def remove_tax_channel(self, ctx, channel: discord.TextChannel = None):
         """حذف قناة من أوامر الضريبة المسموحة (للإدارة فقط)"""
         try:
-            channel = channel or ctx.channel
+            if channel is None:
+                channel = ctx.channel
             
             allowed_channels = self.bot.config.get('allowed_tax_channels', [])
             
