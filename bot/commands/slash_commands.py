@@ -113,8 +113,9 @@ class SlashCommands(commands.Cog):
     ):
         """Setup bot configuration (Admin only)"""
         try:
-            # Check permissions
-            if not interaction.user.guild_permissions.administrator:
+            # Check permissions - fix for guild_permissions access
+            member = interaction.guild.get_member(interaction.user.id)
+            if not member or not member.guild_permissions.administrator:
                 await interaction.response.send_message(
                     "❌ هذا الأمر مخصص للإدارة فقط.",
                     ephemeral=True
@@ -245,8 +246,9 @@ class SlashCommands(commands.Cog):
     ):
         """Set product availability (Admin only)"""
         try:
-            # Check permissions
-            if not interaction.user.guild_permissions.administrator:
+            # Check permissions - fix for guild_permissions access  
+            member = interaction.guild.get_member(interaction.user.id)
+            if not member or not member.guild_permissions.administrator:
                 await interaction.response.send_message(
                     "❌ هذا الأمر مخصص للإدارة فقط.",
                     ephemeral=True
