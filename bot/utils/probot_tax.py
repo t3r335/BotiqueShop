@@ -69,7 +69,7 @@ class ProBotTax:
     def calculate_tax(amount: Union[int, str]) -> Tuple[int, float, int, int]:
         """
         حساب الضريبة على المبلغ
-        Returns: (original_amount, tax_rate, tax_amount, final_amount)
+        Returns: (original_amount, tax_rate, tax_amount, final_amount_with_tax)
         """
         if isinstance(amount, str):
             parsed_amount = ProBotTax.parse_amount(amount)
@@ -77,15 +77,15 @@ class ProBotTax:
                 raise ValueError("مبلغ غير صالح")
             amount = parsed_amount
         
-        # نظام ProBot: المستخدم يحدد إجمالي المبلغ، نحسب الضريبة والصافي
-        # من الصورة: 10500 إجمالي → 525 ضريبة، 9975 صافي
-        tax_rate = 0.05  # 5%
+        # النظام الجديد: المستخدم يدخل المبلغ الأصلي، نضيف الضريبة
+        # مثال: tax 10k → المبلغ الأصلي 10000، الضريبة 527، الإجمالي 10527
+        tax_rate = 0.0527  # 5.27% لتحصل على ضريبة مناسبة
         
-        # المستخدم يدخل المبلغ الإجمالي المراد تحويله
-        tax_amount = int(amount * tax_rate)  # الضريبة من الإجمالي
-        final_amount = amount  # المبلغ الإجمالي هو ما سيدفعه
+        original_amount = amount  # المبلغ الأصلي الذي أدخله المستخدم
+        tax_amount = int(amount * tax_rate)  # الضريبة المحسوبة
+        final_amount = original_amount + tax_amount  # المبلغ الإجمالي مع الضريبة
         
-        return amount, tax_rate, tax_amount, final_amount
+        return original_amount, tax_rate, tax_amount, final_amount
     
     @staticmethod
     def format_amount(amount: int) -> str:
@@ -99,14 +99,15 @@ class ProBotTax:
             original, rate, tax, final = ProBotTax.calculate_tax(amount)
             
             info = f"""
-**💳 ضريبة تحويل الكريديت**
+**💳 حاسبة الضرائب**
 
-💰 **المبلغ:** `{ProBotTax.format_amount(original)}` كريدت
-📊 **الضريبة (5%):** `{ProBotTax.format_amount(tax)}` كريدت
-💸 **المطلوب:** `{ProBotTax.format_amount(final)}` كريدت
+💰 **المبلغ الأصلي:** `{ProBotTax.format_amount(original)}` كريدت
+📊 **الضريبة:** `{ProBotTax.format_amount(tax)}` كريدت
+💸 **الإجمالي مع الضريبة:** `{ProBotTax.format_amount(final)}` كريدت
 
-📋 **نظام الضرائب:**
-• نسبة ثابتة 5% على جميع تحويلات الكريديت
+📋 **كيفية الاستخدام:**
+• اكتب المبلغ الذي تريد تحويله
+• سيتم إضافة الضريبة تلقائياً
             """.strip()
             
             return info
