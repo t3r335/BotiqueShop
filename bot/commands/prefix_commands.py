@@ -127,46 +127,7 @@ class PrefixCommands(commands.Cog):
             logging.error(f"خطأ في أمر dn: {e}")
             await ctx.send("❌ حدث خطأ أثناء تسليم المنتج.")
     
-    @commands.command(name="tax")
-    @require_role("staff")
-    @require_ticket_channel()
-    async def calculate_tax(self, ctx, amount: float):
-        """Calculate price with tax (Staff only, in ticket channels)"""
-        try:
-            tax_percentage = self.bot.config.get('tax_percentage', 5.0)
-            tax_amount = amount * (tax_percentage / 100)
-            total_amount = amount + tax_amount
-            
-            embed = discord.Embed(
-                title="🧮 حساب الضريبة",
-                color=discord.Color.blue()
-            )
-            
-            embed.add_field(
-                name="المبلغ الأساسي",
-                value=f"${amount:.2f}",
-                inline=True
-            )
-            
-            embed.add_field(
-                name=f"الضريبة ({tax_percentage}%)",
-                value=f"${tax_amount:.2f}",
-                inline=True
-            )
-            
-            embed.add_field(
-                name="المبلغ الإجمالي",
-                value=f"**${total_amount:.2f}**",
-                inline=False
-            )
-            
-            await ctx.send(embed=embed)
-            
-        except ValueError:
-            await ctx.send("❌ يرجى إدخال مبلغ صحيح.")
-        except Exception as e:
-            logging.error(f"خطأ في أمر tax: {e}")
-            await ctx.send("❌ حدث خطأ أثناء حساب الضريبة.")
+
     
     @commands.command(name="come")
     @require_role("staff")
@@ -279,36 +240,8 @@ class PrefixCommands(commands.Cog):
             if message.author.bot:
                 return
             
-            # Handle tax command without prefix
+            # Skip tax command - handled by command instead
             if message.content.lower().startswith('tax '):
-                # استخراج المبلغ
-                try:
-                    amount_text = message.content[4:].strip()  # إزالة "tax "
-                    if not amount_text:
-                        return
-                except:
-                    return
-                
-                # التحقق من الصلاحيات والقنوات
-                is_ticket = message.channel.name.startswith('ticket-')
-                is_allowed_channel = message.channel.id in self.bot.config.get('allowed_tax_channels', [])
-                has_admin_role = any(role.name.lower() in ['administration', 'administrator', 'admin'] 
-                                   for role in message.author.roles)
-                
-                # السماح إذا كان في تكت، قناة مسموح بها، أو لديه رتبة إدارية
-                if not (is_ticket or is_allowed_channel or has_admin_role):
-                    return
-                
-                try:
-                    original, rate, tax, final = ProBotTax.calculate_tax(amount_text)
-                    
-                    # إرسال المبلغ المطلوب للتحويل
-                    await message.channel.send(f"**{ProBotTax.format_amount(final)}**")
-                    
-                except Exception as e:
-                    logging.error(f"خطأ في أمر tax: {e}")
-                    await message.channel.send("❌")
-                
                 return
             
             # Handle feedback messages
@@ -555,6 +488,26 @@ class PrefixCommands(commands.Cog):
             logging.error(f"خطأ في أمر reverse: {e}")
             await ctx.send("❌ خطأ في الحساب العكسي. تأكد من صحة المبلغ.")
     
+    @commands.command(name="tax")
+    async def tax_command(self, ctx, *, amount: str):
+        """حساب الضريبة وإظهار المبلغ النهائي - للتكت والغرف المحددة والإداريين"""
+        
+        # التحقق من الصلاحيات والقنوات
+        is_ticket = ctx.channel.name.startswith('ticket-')
+        is_allowed_channel = ctx.channel.id in self.bot.config.get('allowed_tax_channels', [])
+        has_admin_role = any(role.name.lower() in ['administration', 'administrator', 'admin'] 
+                           for role in ctx.author.roles)
+        
+        # السماح إذا كان في تكت، قناة مسموح بها، أو لديه رتبة إدارية
+        if not (is_ticket or is_allowed_channel or has_admin_role):
+            return
+            
+        try:
+            original, rate, tax, final = ProBotTax.calculate_tax(amount)
+            await ctx.send(f"**{ProBotTax.format_amount(final)}**")
+        except:
+            await ctx.send("❌")
+
     @commands.command(name="t")
     async def tax_short(self, ctx, *, amount: str):
         """حساب المبلغ النهائي - للتكت والغرف المحددة والإداريين"""
