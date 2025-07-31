@@ -60,7 +60,8 @@ class DiscordStoreBot(commands.Bot):
     async def on_ready(self):
         """Called when the bot is ready"""
         logging.info(f'{self.user} متصل ومستعد!')
-        logging.info(f'Bot ID: {self.user.id}')
+        if self.user:
+            logging.info(f'Bot ID: {self.user.id}')
         
         # Set bot status
         await self.change_presence(
