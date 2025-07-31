@@ -4,6 +4,7 @@ import asyncio
 import logging
 import aiosqlite
 from bot.utils.permissions import require_role, require_ticket_channel
+from bot.utils.probot_tax import ProBotTax
 from typing import Optional
 
 class PrefixCommands(commands.Cog):
@@ -415,6 +416,126 @@ class PrefixCommands(commands.Cog):
         except Exception as e:
             logging.error(f"خطأ في أمر setcommission: {e}")
             await ctx.send("❌ حدث خطأ أثناء تحديث نسبة العمولة.")
+    
+    @commands.command(name="tax", aliases=["ضريبة", "ضريبه"])
+    async def calculate_tax(self, ctx, *, amount: str):
+        """حساب الضريبة مثل ProBot - يدعم k و m"""
+        try:
+            tax_info = ProBotTax.get_tax_info(amount)
+            
+            embed = discord.Embed(
+                title="💰 حاسبة الضرائب - ProBot Style",
+                description=tax_info,
+                color=discord.Color.gold()
+            )
+            
+            embed.set_footer(text="استخدم: -tax <المبلغ> | مثال: -tax 250k")
+            await ctx.send(embed=embed)
+            
+        except Exception as e:
+            logging.error(f"خطأ في أمر tax: {e}")
+            await ctx.send("❌ خطأ في حساب الضريبة. تأكد من صحة المبلغ.\n**مثال:** `-tax 250k` أو `-tax 1000000`")
+    
+    @commands.command(name="taxcalc", aliases=["حساب_ضريبة"])
+    async def tax_calculator(self, ctx, *, amount: str):
+        """حساب الضريبة مع تفاصيل إضافية"""
+        try:
+            original, rate, tax, final = ProBotTax.calculate_tax(amount)
+            
+            embed = discord.Embed(
+                title="🧮 حاسبة الضرائب المتقدمة",
+                color=discord.Color.blue()
+            )
+            
+            embed.add_field(
+                name="💵 المبلغ الأصلي",
+                value=f"`{ProBotTax.format_amount(original)}` كريدت",
+                inline=True
+            )
+            
+            embed.add_field(
+                name="📊 نسبة الضريبة",
+                value=f"`{rate * 100:.0f}%`",
+                inline=True
+            )
+            
+            embed.add_field(
+                name="💸 مبلغ الضريبة",
+                value=f"`{ProBotTax.format_amount(tax)}` كريدت",
+                inline=True
+            )
+            
+            embed.add_field(
+                name="💰 المبلغ النهائي",
+                value=f"`{ProBotTax.format_amount(final)}` كريدت",
+                inline=False
+            )
+            
+            # إضافة معلومات الفئات الضريبية
+            brackets_info = """
+📈 **الفئات الضريبية:**
+• أقل من 1,000: 2%
+• 1,000 - 9,999: 5%
+• 10,000 - 99,999: 10%
+• 100,000 - 999,999: 15%
+• 1,000,000+: 20%
+            """.strip()
+            
+            embed.add_field(
+                name="📋 نظام الضرائب",
+                value=brackets_info,
+                inline=False
+            )
+            
+            embed.set_footer(text="يدعم الاختصارات: k للآلاف، m للملايين")
+            await ctx.send(embed=embed)
+            
+        except Exception as e:
+            logging.error(f"خطأ في أمر taxcalc: {e}")
+            await ctx.send("❌ خطأ في حساب الضريبة. تأكد من صحة المبلغ.")
+    
+    @commands.command(name="reverse", aliases=["عكسي"])
+    async def reverse_tax(self, ctx, *, final_amount: str):
+        """حساب المبلغ الأصلي من المبلغ النهائي (بعد الضريبة)"""
+        try:
+            original, rate, tax, final = ProBotTax.reverse_calculate(final_amount)
+            
+            embed = discord.Embed(
+                title="🔄 الحساب العكسي للضريبة",
+                description="حساب المبلغ الأصلي من المبلغ النهائي",
+                color=discord.Color.purple()
+            )
+            
+            embed.add_field(
+                name="💰 المبلغ النهائي (مُدخل)",
+                value=f"`{ProBotTax.format_amount(final)}` كريدت",
+                inline=True
+            )
+            
+            embed.add_field(
+                name="💵 المبلغ الأصلي",
+                value=f"`{ProBotTax.format_amount(original)}` كريدت",
+                inline=True
+            )
+            
+            embed.add_field(
+                name="📊 نسبة الضريبة",
+                value=f"`{rate * 100:.0f}%`",
+                inline=True
+            )
+            
+            embed.add_field(
+                name="💸 مبلغ الضريبة",
+                value=f"`{ProBotTax.format_amount(tax)}` كريدت",
+                inline=True
+            )
+            
+            embed.set_footer(text="مثال: -reverse 120k لمعرفة المبلغ الأصلي")
+            await ctx.send(embed=embed)
+            
+        except Exception as e:
+            logging.error(f"خطأ في أمر reverse: {e}")
+            await ctx.send("❌ خطأ في الحساب العكسي. تأكد من صحة المبلغ.")
 
 async def setup(bot):
     await bot.add_cog(PrefixCommands(bot))
