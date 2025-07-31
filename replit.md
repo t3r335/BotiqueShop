@@ -46,13 +46,15 @@ This is a comprehensive Discord store bot designed to manage an online store dir
 Preferred communication style: Simple, everyday language.
 
 ### Tax System Requirements (Updated July 31, 2025):
-- Credit transfer tax: Fixed 5% rate on all amounts
-- "tax 10k" command (no prefix) shows the total amount to transfer (original + tax, e.g., "**10,500**")
-- "-t 10k" command shows the same total amount (e.g., "**10,500**")  
+- Credit transfer tax: Fixed 5% rate on all amounts (matching ProBot exactly)
+- "tax 10500" command (no prefix) shows "**10500**" - user specifies total amount to transfer
+- System calculates: 525 tax fee, 9975 net amount (matching ProBot behavior)
+- Numbers displayed without commas (e.g., "10500" not "10,500")
 - Channel restrictions: Commands work in:
   - Ticket channels (starting with "ticket-")
   - Admin-approved channels  
   - Any channel for users with Administration/Administrator/Admin roles
+- Supports all formats: k, m, b, مليار, billion
 
 ## System Architecture
 

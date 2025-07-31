@@ -77,12 +77,13 @@ class ProBotTax:
                 raise ValueError("مبلغ غير صالح")
             amount = parsed_amount
         
-        # نسبة ضريبة 5% - المستخدم يريد مبلغ، نحسب كم يحتاج للتحويل
+        # نظام ProBot: المستخدم يحدد إجمالي المبلغ، نحسب الضريبة والصافي
+        # من الصورة: 10500 إجمالي → 525 ضريبة، 9975 صافي
         tax_rate = 0.05  # 5%
         
-        # حساب الضريبة والمبلغ المطلوب للتحويل
-        tax_amount = int(amount * tax_rate)
-        final_amount = amount + tax_amount  # المبلغ + الضريبة
+        # المستخدم يدخل المبلغ الإجمالي المراد تحويله
+        tax_amount = int(amount * tax_rate)  # الضريبة من الإجمالي
+        final_amount = amount  # المبلغ الإجمالي هو ما سيدفعه
         
         return amount, tax_rate, tax_amount, final_amount
     
