@@ -38,7 +38,7 @@ This is a comprehensive Discord store bot designed to manage an online store dir
 - ✅ Privacy system activated (product selections now hidden)
 - ✅ Commission system working with 10% default rate
 - ✅ **NEW: Custom Discord emojis integrated for enhanced UI**
-- ✅ **NEW: Simplified tax calculator (5% rate) - direct results without extra text**
+- ✅ **NEW: ProBot credit transfer tax system - accurate brackets and direct results**
 - ✅ All core systems functioning properly with custom branding
 
 ## User Preferences

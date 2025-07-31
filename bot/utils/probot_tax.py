@@ -9,16 +9,19 @@ from typing import Union, Tuple
 class ProBotTax:
     """فئة حساب الضرائب مثل ProBot"""
     
-    # نسبة ضريبة ثابتة 5% لجميع المبالغ
-    FIXED_TAX_RATE = 0.05  # 5%
-    
-    # النظام السابق (يمكن تفعيله إذا أردت العودة للنظام المتدرج)
-    TAX_BRACKETS = [
-        (1000000, 0.20),      # أكثر من مليون - 20%
-        (100000, 0.15),       # 100k - 999k - 15%
-        (10000, 0.10),        # 10k - 99k - 10%
-        (1000, 0.05),         # 1k - 9k - 5%
-        (0, 0.02)             # أقل من 1000 - 2%
+    # نظام ضرائب تحويل الكريديت (مثل ProBot)
+    TRANSFER_TAX_BRACKETS = [
+        (1000000, 0.20),      # 1M+ - 20%
+        (750000, 0.18),       # 750k-999k - 18%
+        (500000, 0.16),       # 500k-749k - 16%
+        (250000, 0.14),       # 250k-499k - 14%
+        (100000, 0.12),       # 100k-249k - 12%
+        (50000, 0.10),        # 50k-99k - 10%
+        (25000, 0.08),        # 25k-49k - 8%
+        (10000, 0.06),        # 10k-24k - 6%
+        (5000, 0.04),         # 5k-9k - 4%
+        (1000, 0.02),         # 1k-4k - 2%
+        (0, 0.01)             # أقل من 1k - 1%
     ]
     
     @staticmethod
@@ -64,8 +67,12 @@ class ProBotTax:
                 raise ValueError("مبلغ غير صالح")
             amount = parsed_amount
         
-        # استخدام نسبة الضريبة الثابتة 5%
-        tax_rate = ProBotTax.FIXED_TAX_RATE
+        # العثور على نسبة الضريبة المناسبة حسب نظام تحويل الكريديت
+        tax_rate = 0.01  # النسبة الافتراضية
+        for min_amount, rate in ProBotTax.TRANSFER_TAX_BRACKETS:
+            if amount >= min_amount:
+                tax_rate = rate
+                break
         
         # حساب الضريبة والمبلغ النهائي
         tax_amount = int(amount * tax_rate)
@@ -85,16 +92,17 @@ class ProBotTax:
             original, rate, tax, final = ProBotTax.calculate_tax(amount)
             
             info = f"""
-**💰 حاسبة الضرائب - نسبة ثابتة 5%**
+**💳 ضريبة تحويل الكريديت**
 
-🔸 **المبلغ الأصلي:** `{ProBotTax.format_amount(original)}` كريدت
-🔸 **نسبة الضريبة:** `{rate * 100:.0f}%`
-🔸 **مبلغ الضريبة:** `{ProBotTax.format_amount(tax)}` كريدت
-🔸 **المبلغ النهائي:** `{ProBotTax.format_amount(final)}` كريدت
+💰 **المبلغ:** `{ProBotTax.format_amount(original)}` كريدت
+📊 **الضريبة ({rate * 100:.0f}%):** `{ProBotTax.format_amount(tax)}` كريدت
+💸 **المطلوب:** `{ProBotTax.format_amount(final)}` كريدت
 
-📊 **نظام الضريبة:**
-• نسبة ثابتة 5% على جميع المبالغ
-• سهل وبسيط للجميع
+📋 **نظام الضرائب:**
+• 1k-4k: 2% | 5k-9k: 4% | 10k-24k: 6%
+• 25k-49k: 8% | 50k-99k: 10% | 100k-249k: 12%
+• 250k-499k: 14% | 500k-749k: 16% | 750k-999k: 18%
+• 1M+: 20%
             """.strip()
             
             return info
@@ -114,8 +122,22 @@ class ProBotTax:
                 raise ValueError("مبلغ غير صالح")
             final_amount = parsed_amount
         
-        # حساب المبلغ الأصلي باستخدام النسبة الثابتة 5%
-        rate = ProBotTax.FIXED_TAX_RATE
+        # محاولة العثور على المبلغ الأصلي باستخدام نظام تحويل الكريديت
+        for min_amount, rate in ProBotTax.TRANSFER_TAX_BRACKETS:
+            # حساب المبلغ الأصلي المحتمل
+            original_estimate = int(final_amount / (1 + rate))
+            
+            # التحقق من صحة التقدير
+            if original_estimate >= min_amount:
+                tax_amount = int(original_estimate * rate)
+                calculated_final = original_estimate + tax_amount
+                
+                # إذا كان التقدير قريب من المبلغ النهائي
+                if abs(calculated_final - final_amount) <= 1:
+                    return original_estimate, rate, tax_amount, calculated_final
+        
+        # إذا لم نجد تطابق دقيق، استخدم النسبة الافتراضية
+        rate = 0.01
         original_estimate = int(final_amount / (1 + rate))
         tax_amount = int(original_estimate * rate)
         calculated_final = original_estimate + tax_amount
