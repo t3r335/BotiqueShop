@@ -202,60 +202,15 @@ class ProductDropdown(discord.ui.Select):
                 )
                 return
             
-            # Create product-specific embed but keep the original view
+            # Send product-specific information as ephemeral (hidden) message
             if selected_product == "تصميم":
-                embed = await self.create_design_embed(interaction)
-                # Add design-specific button to the existing view
-                design_button = discord.ui.Button(
-                    label="تم إرفاق التفاصيل", 
-                    style=discord.ButtonStyle.primary, 
-                    emoji="🎨",
-                    custom_id=f"design_done_{interaction.user.id}"
-                )
-                design_button.callback = self.design_done_callback
-                self.view.add_item(design_button)
-                
+                await self.handle_design_selection_ephemeral(interaction)
             elif selected_product == "نيترو":
-                embed = await self.create_nitro_embed(interaction)
-                # Add nitro selection buttons
-                nitro_basic_btn = discord.ui.Button(
-                    label="Nitro Basic", 
-                    style=discord.ButtonStyle.secondary, 
-                    emoji="💜"
-                )
-                nitro_gaming_btn = discord.ui.Button(
-                    label="Nitro Gaming", 
-                    style=discord.ButtonStyle.primary, 
-                    emoji="🎮"
-                )
-                nitro_basic_btn.callback = lambda i: self.nitro_callback(i, "Nitro Basic")
-                nitro_gaming_btn.callback = lambda i: self.nitro_callback(i, "Nitro Gaming")
-                
-                self.view.add_item(nitro_basic_btn)
-                self.view.add_item(nitro_gaming_btn)
-                
+                await self.handle_nitro_selection_ephemeral(interaction)
             elif selected_product == "حسابات":
-                embed = await self.create_accounts_embed(interaction)
-                accounts_button = discord.ui.Button(
-                    label="تم تحديد نوع الحساب", 
-                    style=discord.ButtonStyle.primary, 
-                    emoji="💻"
-                )
-                accounts_button.callback = self.accounts_done_callback
-                self.view.add_item(accounts_button)
-                
+                await self.handle_accounts_selection_ephemeral(interaction)
             elif selected_product == "أخرى":
-                embed = await self.create_other_embed(interaction)
-                other_button = discord.ui.Button(
-                    label="تم توضيح التفاصيل", 
-                    style=discord.ButtonStyle.primary, 
-                    emoji="📦"
-                )
-                other_button.callback = self.other_done_callback
-                self.view.add_item(other_button)
-            
-            # Update with the same view but new embed
-            await interaction.response.edit_message(embed=embed, view=self.view)
+                await self.handle_other_selection_ephemeral(interaction)
                 
         except Exception as e:
             logging.error(f"خطأ في اختيار المنتج: {e}")
@@ -264,8 +219,8 @@ class ProductDropdown(discord.ui.Select):
                 ephemeral=True
             )
     
-    async def create_design_embed(self, interaction: discord.Interaction):
-        """Create design product selection embed"""
+    async def handle_design_selection_ephemeral(self, interaction: discord.Interaction):
+        """Handle design product selection with ephemeral message"""
         embed = discord.Embed(
             title=f"{Emojis.DESIGN} لقد اخترت قسم التصاميم",
             description="لإكمال طلبك، يرجى تزويدنا بالآتي:",
@@ -283,18 +238,21 @@ class ProductDropdown(discord.ui.Select):
             inline=False
         )
         
-        return embed
+        view = DesignDetailsView()
+        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
-    async def create_nitro_embed(self, interaction: discord.Interaction):
-        """Create nitro selection embed"""
+    async def handle_nitro_selection_ephemeral(self, interaction: discord.Interaction):
+        """Handle nitro product selection with ephemeral message"""
         embed = discord.Embed(
             title="💎 اختر نوع ومدة اشتراك النيترو",
             color=discord.Color.purple()
         )
-        return embed
+        
+        view = NitroSelectionView()
+        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
-    async def create_accounts_embed(self, interaction: discord.Interaction):
-        """Create accounts selection embed"""
+    async def handle_accounts_selection_ephemeral(self, interaction: discord.Interaction):
+        """Handle accounts product selection with ephemeral message"""
         embed = discord.Embed(
             title="💻 لقد اخترت قسم الحسابات",
             description="الرجاء كتابة نوع الحساب المطلوب والسعر المتفق عليه مع البائع.",
@@ -313,10 +271,14 @@ class ProductDropdown(discord.ui.Select):
             inline=False
         )
         
-        return embed
+        # Update ticket with product info
+        await self.update_ticket_product(interaction, "حسابات", "في انتظار تحديد نوع الحساب")
+        
+        view = AccountsDetailsView()
+        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
-    async def create_other_embed(self, interaction: discord.Interaction):
-        """Create other products embed"""
+    async def handle_other_selection_ephemeral(self, interaction: discord.Interaction):
+        """Handle other products selection with ephemeral message"""
         embed = discord.Embed(
             title="📦 منتجات أخرى",
             description="يرجى وصف المنتج أو الخدمة التي تريدها بالتفصيل.",
@@ -329,7 +291,11 @@ class ProductDropdown(discord.ui.Select):
             inline=False
         )
         
-        return embed
+        # Update ticket with product info
+        await self.update_ticket_product(interaction, "أخرى", "في انتظار تحديد التفاصيل")
+        
+        view = OtherDetailsView()
+        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
     async def design_done_callback(self, interaction: discord.Interaction):
         """Handle design completion"""
