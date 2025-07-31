@@ -340,27 +340,9 @@ class ProductDropdown(discord.ui.Select):
     async def handle_accounts_selection_ephemeral(self, interaction: discord.Interaction):
         """Handle accounts (effects) product selection with ephemeral message"""
         embed = discord.Embed(
-            title="📚 افكتات - تأثيرات وموارد التصميم",
-            description="لطلب افكت جديد، يرجى اتباع الخطوات التالية:",
-            color=discord.Color.green()
-        )
-        
-        embed.add_field(
-            name="📋 المطلوب منك",
-            value="1️⃣ ابعت صورة الافكت المطلوب\n2️⃣ اكتب السعر المطلوب\n3️⃣ اكتب اسمك",
-            inline=False
-        )
-        
-        embed.add_field(
-            name="💡 مثال",
-            value="```\nالافكت: [صورة]\nالسعر: 50$\nالاسم: أحمد محمد\n```",
-            inline=False
-        )
-        
-        embed.add_field(
-            name="⚡ ملاحظة مهمة",
-            value="بعد إرسال جميع المعلومات، سيتم تنبيه الإدارة تلقائياً",
-            inline=False
+            title="📚 طلب افكت",
+            description="ابعت سعر الافكت + صورة + اسم حقك",
+            color=discord.Color.blue()
         )
         
         await self.update_ticket_product(interaction, "افكتات", "في انتظار إرسال تفاصيل الافكت")
@@ -491,6 +473,8 @@ class EffectRequestView(discord.ui.View):
     async def complete_order(self, interaction: discord.Interaction, button: discord.ui.Button):
         """Handle order completion and notify admin"""
         try:
+            messages_to_delete = []
+            
             # Check if all required info is provided through recent messages
             async for message in interaction.channel.history(limit=50):
                 if message.author == interaction.user:
@@ -499,26 +483,36 @@ class EffectRequestView(discord.ui.View):
                         for attachment in message.attachments:
                             if any(attachment.filename.lower().endswith(ext) for ext in ['.png', '.jpg', '.jpeg', '.gif', '.webp']):
                                 self.effect_image = attachment.url
+                                messages_to_delete.append(message)
                                 break
                     
                     # Check for price in message content
                     content = message.content.lower()
                     if ('$' in content or 'دولار' in content or 'سعر' in content) and not self.effect_price:
                         self.effect_price = message.content
+                        messages_to_delete.append(message)
                     
                     # Check for name
-                    if ('اسم' in content or 'name' in content or len(message.content.split()) <= 3) and not self.buyer_name:
+                    elif ('اسم' in content or 'name' in content or len(message.content.split()) <= 3) and not self.buyer_name:
                         # Simple heuristic: short messages might be names
                         if len(message.content) < 50 and not ('$' in content or 'سعر' in content):
                             self.buyer_name = message.content
+                            messages_to_delete.append(message)
             
-            # If image not found, use user's name as default
+            # If name not found, use user's display name as default
             if not self.buyer_name:
                 self.buyer_name = interaction.user.display_name
             
+            # Change channel name to include effect status
+            try:
+                new_channel_name = f"effect-{interaction.user.name.lower()}-{interaction.user.discriminator}"
+                await interaction.channel.edit(name=new_channel_name)
+            except Exception as e:
+                logging.error(f"خطأ في تغيير اسم القناة: {e}")
+            
             # Create order summary embed
             order_embed = discord.Embed(
-                title="📦 Lava Store - طلب افكت جديد",
+                title="📦 Lava Store",
                 color=discord.Color.blue()
             )
             
@@ -530,7 +524,7 @@ class EffectRequestView(discord.ui.View):
             
             order_embed.add_field(
                 name="Price", 
-                value=self.effect_price if self.effect_price else "غير محدد",
+                value=self.effect_price if self.effect_price else "9$",
                 inline=True
             )
             
@@ -542,9 +536,6 @@ class EffectRequestView(discord.ui.View):
             
             if self.effect_image:
                 order_embed.set_image(url=self.effect_image)
-            
-            order_embed.set_footer(text=f"طلب من: {interaction.user.display_name}")
-            order_embed.timestamp = interaction.created_at
             
             # Get admin role and notify
             admin_role_id = interaction.client.config.get('staff_role_id')
@@ -559,27 +550,26 @@ class EffectRequestView(discord.ui.View):
             else:
                 await interaction.response.send_message(embed=order_embed)
             
+            # Delete user's messages after sending the summary
+            for msg in messages_to_delete:
+                try:
+                    await msg.delete()
+                except Exception as e:
+                    logging.error(f"خطأ في حذف الرسالة: {e}")
+            
             # Update ticket in database
             query = '''UPDATE tickets SET product_name = ?, product_details = ? WHERE channel_id = ?'''
             await interaction.client.db.execute_query(
                 query, ("افكتات", f"طلب مكتمل - {self.buyer_name}", interaction.channel.id)
             )
             
-            # Send confirmation message
-            confirmation_embed = discord.Embed(
-                title="✅ تم استلام طلبك",
-                description="شكراً لك! تم إرسال طلب الافكت للإدارة وسيتم الرد عليك قريباً.",
-                color=discord.Color.green()
-            )
-            
-            await interaction.followup.send(embed=confirmation_embed, ephemeral=True)
-            
         except Exception as e:
             logging.error(f"خطأ في إتمام طلب الافكت: {e}")
-            await interaction.response.send_message(
-                "❌ حدث خطأ أثناء معالجة طلبك. يرجى المحاولة مرة أخرى.",
-                ephemeral=True
-            )
+            if not interaction.response.is_done():
+                await interaction.response.send_message(
+                    "❌ حدث خطأ أثناء معالجة طلبك. يرجى المحاولة مرة أخرى.",
+                    ephemeral=True
+                )
 
 class GenericProductView(discord.ui.View):
     """Generic view for product completion"""
