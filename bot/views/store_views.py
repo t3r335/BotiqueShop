@@ -202,10 +202,19 @@ class ProductDropdown(discord.ui.Select):
                 )
                 return
             
-            # Remove the product selection view
-            await interaction.response.edit_message(view=None)
+            # Create selection confirmation embed
+            selection_embed = discord.Embed(
+                title="✅ تم اختيار المنتج",
+                description=f"لقد اخترت: **{selected_product}**",
+                color=discord.Color.green()
+            )
             
-            # Send product-specific options
+            # Remove the product selection view and show confirmation
+            await interaction.response.edit_message(embed=selection_embed, view=None)
+            
+            # Send product-specific options after a brief delay
+            await asyncio.sleep(1)
+            
             if selected_product == "تصميم":
                 await self.handle_design_selection(interaction)
             elif selected_product == "نيترو":

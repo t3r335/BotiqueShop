@@ -53,6 +53,17 @@ class Database:
                     )
                 ''')
                 
+                # Add missing columns if they don't exist
+                try:
+                    cursor.execute('ALTER TABLE sales ADD COLUMN commission_amount REAL DEFAULT 0.0')
+                except sqlite3.OperationalError:
+                    pass  # Column already exists
+                
+                try:
+                    cursor.execute('ALTER TABLE sales ADD COLUMN net_amount REAL DEFAULT 0.0')
+                except sqlite3.OperationalError:
+                    pass  # Column already exists
+                
                 # Tickets table
                 cursor.execute('''
                     CREATE TABLE IF NOT EXISTS tickets (
