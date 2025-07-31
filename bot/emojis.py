@@ -10,9 +10,9 @@ class Emojis:
     STORE = "🛒"
     TICKET = "🎫"
     DESIGN = "🎨"
-    NITRO = "💎"
-    ACCOUNTS = "💻"
-    OTHER = "📦"
+    NITRO = "<a:1052639639695015996:1386761240793190582>"
+    ACCOUNTS = "<:FancyPepe:1382425385756659762>"
+    OTHER = "<:z_RTN_HastagRed:1400526693751328768>"
     
     # إيموجيات طرق الدفع
     CREDIT = "💳"
@@ -78,21 +78,21 @@ class Emojis:
     RATING = "⭐"
     
     # إيموجيات الأرقام (للاستخدام في القوائم)
-    ONE = "1️⃣"
-    TWO = "2️⃣"
-    THREE = "3️⃣"
-    FOUR = "4️⃣"
-    FIVE = "5️⃣"
+    ONE = "<:11289one:1400522446276263936>"
+    TWO = "<:59886two:1400522448364896396>"
+    THREE = "<:92214three:1400522450864701467>"
+    FOUR = "<:84104four:1400522453888929943>"
+    FIVE = "<:95974five:1400522455813980352>"
     
     # إيموجيات إضافية للتصميم
-    LOGO = "🖼️"
-    BANNER = "📸"
-    AVATAR = "👤"
+    LOGO = "<a:discord_logo:1400522458397675663>"
+    BANNER = "<:white_rules:1400522461228957908>"
+    AVATAR = "<a:white_fire:1400522464169038047>"
     
     # إيموجيات الحسابات والمنصات
-    NETFLIX = "🎬"
-    SPOTIFY = "🎵"
-    DISNEY = "🏰"
+    NETFLIX = "<:Netflix:1400522652879425727>"
+    SPOTIFY = "<:SpotifyLogo:1400522466903982170>"
+    DISNEY = "<:disney:1381720534022225972>"
     ADOBE = "🎨"
     
     @classmethod
@@ -109,7 +109,15 @@ class Emojis:
             "netflix": cls.NETFLIX,
             "spotify": cls.SPOTIFY,
             "disney+": cls.DISNEY,
-            "adobe": cls.ADOBE
+            "adobe": cls.ADOBE,
+            # Support for English names too
+            "design": cls.DESIGN,
+            "nitro": cls.NITRO,
+            "accounts": cls.ACCOUNTS,
+            "other": cls.OTHER,
+            "logo": cls.LOGO,
+            "banner": cls.BANNER,
+            "avatar": cls.AVATAR
         }
         return product_emojis.get(product_name.lower(), cls.OTHER)
     
