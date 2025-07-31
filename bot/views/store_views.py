@@ -161,36 +161,6 @@ class ProductDropdown(discord.ui.Select):
     def __init__(self):
         options = [
             discord.SelectOption(
-                label="كردت",
-                description="كردت الألعاب والمنصات",
-                emoji="💳"
-            ),
-            discord.SelectOption(
-                label="أكانت",
-                description="تأثيرات وموارد التصميم",
-                emoji="🎨"
-            ),
-            discord.SelectOption(
-                label="نيتروهات",
-                description="اشتراكات Discord Nitro",
-                emoji="💎"
-            ),
-            discord.SelectOption(
-                label="فيزا",
-                description="خدمات الدفع والبطاقات البنكية",
-                emoji="💰"
-            ),
-            discord.SelectOption(
-                label="بوستات",
-                description="منشورات وسائل التواصل",
-                emoji="📢"
-            ),
-            discord.SelectOption(
-                label="تحويل عملات",
-                description="خدمات تحويل العملات",
-                emoji="🔄"
-            ),
-            discord.SelectOption(
                 label="تصميم",
                 description="لوقو، بانر، أفاتار وأكثر",
                 emoji=Emojis.DESIGN
@@ -233,19 +203,7 @@ class ProductDropdown(discord.ui.Select):
                 return
             
             # Send product-specific information as ephemeral (hidden) message
-            if selected_product == "كردت":
-                await self.handle_credit_selection_ephemeral(interaction)
-            elif selected_product == "أكانت":
-                await self.handle_effects_selection_ephemeral(interaction)
-            elif selected_product == "نيتروهات":
-                await self.handle_nitro_new_selection_ephemeral(interaction)
-            elif selected_product == "فيزا":
-                await self.handle_visa_selection_ephemeral(interaction)
-            elif selected_product == "بوستات":
-                await self.handle_posts_selection_ephemeral(interaction)
-            elif selected_product == "تحويل عملات":
-                await self.handle_currency_selection_ephemeral(interaction)
-            elif selected_product == "تصميم":
+            if selected_product == "تصميم":
                 await self.handle_design_selection_ephemeral(interaction)
             elif selected_product == "نيترو":
                 await self.handle_nitro_selection_ephemeral(interaction)
