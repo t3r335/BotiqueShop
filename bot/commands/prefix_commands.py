@@ -419,22 +419,18 @@ class PrefixCommands(commands.Cog):
     
     @commands.command(name="tax", aliases=["ضريبة", "ضريبه"])
     async def calculate_tax(self, ctx, *, amount: str):
-        """حساب الضريبة مثل ProBot - يدعم k و m"""
+        """حساب الضريبة - نتيجة مباشرة"""
         try:
-            tax_info = ProBotTax.get_tax_info(amount)
+            original, rate, tax, final = ProBotTax.calculate_tax(amount)
             
-            embed = discord.Embed(
-                title="💰 حاسبة الضرائب - ProBot Style",
-                description=tax_info,
-                color=discord.Color.gold()
-            )
+            # رسالة مختصرة
+            result = f"**{ProBotTax.format_amount(original)}** + **{ProBotTax.format_amount(tax)}** = **{ProBotTax.format_amount(final)}**"
             
-            embed.set_footer(text="استخدم: -tax <المبلغ> | مثال: -tax 250k")
-            await ctx.send(embed=embed)
+            await ctx.send(result)
             
         except Exception as e:
             logging.error(f"خطأ في أمر tax: {e}")
-            await ctx.send("❌ خطأ في حساب الضريبة. تأكد من صحة المبلغ.\n**مثال:** `-tax 250k` أو `-tax 1000000`")
+            await ctx.send("❌ مبلغ غير صحيح")
     
     @commands.command(name="taxcalc", aliases=["حساب_ضريبة"])
     async def tax_calculator(self, ctx, *, amount: str):
@@ -534,6 +530,15 @@ class PrefixCommands(commands.Cog):
         except Exception as e:
             logging.error(f"خطأ في أمر reverse: {e}")
             await ctx.send("❌ خطأ في الحساب العكسي. تأكد من صحة المبلغ.")
+    
+    @commands.command(name="t")
+    async def tax_short(self, ctx, *, amount: str):
+        """حساب الضريبة - المبلغ النهائي فقط"""
+        try:
+            original, rate, tax, final = ProBotTax.calculate_tax(amount)
+            await ctx.send(f"**{ProBotTax.format_amount(final)}**")
+        except:
+            await ctx.send("❌")
 
 async def setup(bot):
     await bot.add_cog(PrefixCommands(bot))
