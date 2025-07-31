@@ -417,24 +417,45 @@ class PrefixCommands(commands.Cog):
             logging.error(f"خطأ في أمر setcommission: {e}")
             await ctx.send("❌ حدث خطأ أثناء تحديث نسبة العمولة.")
     
-    @commands.command(name="tax", aliases=["ضريبة", "ضريبه"])
-    async def calculate_tax(self, ctx, *, amount: str):
-        """حساب الضريبة - الضريبة فقط - للتكت والغرف المحددة"""
+    @commands.Cog.listener()
+    async def on_message(self, message):
+        """التعامل مع أمر tax بدون بريفكس"""
         
-        # التحقق من أن القناة هي تذكرة أو في غرفة مسموح بها
-        if not (ctx.channel.name.startswith('ticket-') or 
-                ctx.channel.id in self.bot.config.get('allowed_tax_channels', [])):
+        # تجاهل رسائل البوت
+        if message.author.bot:
+            return
+        
+        # التحقق من أن الرسالة تبدأ بـ "tax"
+        if not message.content.lower().startswith('tax '):
+            return
+        
+        # استخراج المبلغ
+        try:
+            amount_text = message.content[4:].strip()  # إزالة "tax "
+            if not amount_text:
+                return
+        except:
+            return
+        
+        # التحقق من الصلاحيات والقنوات
+        is_ticket = message.channel.name.startswith('ticket-')
+        is_allowed_channel = message.channel.id in self.bot.config.get('allowed_tax_channels', [])
+        has_admin_role = any(role.name.lower() in ['administration', 'administrator', 'admin'] 
+                           for role in message.author.roles)
+        
+        # السماح إذا كان في تكت، قناة مسموح بها، أو لديه رتبة إدارية
+        if not (is_ticket or is_allowed_channel or has_admin_role):
             return
         
         try:
-            original, rate, tax, final = ProBotTax.calculate_tax(amount)
+            original, rate, tax, final = ProBotTax.calculate_tax(amount_text)
             
             # إرسال مبلغ الضريبة فقط
-            await ctx.send(f"**{ProBotTax.format_amount(tax)}**")
+            await message.channel.send(f"**{ProBotTax.format_amount(tax)}**")
             
         except Exception as e:
             logging.error(f"خطأ في أمر tax: {e}")
-            await ctx.send("❌")
+            await message.channel.send("❌")
     
     @commands.command(name="taxcalc", aliases=["حساب_ضريبة"])
     async def tax_calculator(self, ctx, *, amount: str):
@@ -536,11 +557,16 @@ class PrefixCommands(commands.Cog):
     
     @commands.command(name="t")
     async def tax_short(self, ctx, *, amount: str):
-        """حساب الضريبة - المبلغ النهائي فقط - للتكت والغرف المحددة"""
+        """حساب المبلغ النهائي - للتكت والغرف المحددة والإداريين"""
         
-        # التحقق من أن القناة هي تذكرة أو في غرفة مسموح بها
-        if not (ctx.channel.name.startswith('ticket-') or 
-                ctx.channel.id in self.bot.config.get('allowed_tax_channels', [])):
+        # التحقق من الصلاحيات والقنوات
+        is_ticket = ctx.channel.name.startswith('ticket-')
+        is_allowed_channel = ctx.channel.id in self.bot.config.get('allowed_tax_channels', [])
+        has_admin_role = any(role.name.lower() in ['administration', 'administrator', 'admin'] 
+                           for role in ctx.author.roles)
+        
+        # السماح إذا كان في تكت، قناة مسموح بها، أو لديه رتبة إدارية
+        if not (is_ticket or is_allowed_channel or has_admin_role):
             return
             
         try:
