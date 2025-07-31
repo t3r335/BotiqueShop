@@ -11,7 +11,7 @@ This is a comprehensive Discord store bot designed to manage an online store dir
 - Database system with SQLite (users, sales, tickets, feedback, product availability)
 - Interactive store interface with persistent views
 - Ticket system with automated channel creation
-- Product selection system (Design, Nitro, Accounts, Other)
+- **UPDATED: New product selection system (كردت, أكانت, نيتروهات, فيزا, بوستات, تحويل عملات)**
 - Payment method selection (Credit, PayPal, Bank Transfer)
 - Staff commands for order management (-dn, -tax, -come, -close)
 - Admin commands for bot management (-say, -embed)
@@ -32,6 +32,7 @@ This is a comprehensive Discord store bot designed to manage an online store dir
 - **NEW: Unified product selection interface (no separate messages)**
 - **NEW: Payment confirmation system with ProBot-style invoices**
 - **NEW: Ephemeral (private) product selection responses for customer privacy**
+- **LATEST: Updated product catalog to match user requirements (July 31, 2025)**
 
 ✅ **RUNNING AND OPERATIONAL (Last Updated: July 31, 2025):**
 - ✅ Bot successfully connected to Discord Gateway and fully operational
