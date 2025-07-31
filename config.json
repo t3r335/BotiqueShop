@@ -1,9 +1,10 @@
 {
-  "tax_percentage": 8.0,
+  "tax_percentage": 5.0,
+  "commission_percentage": 10.0,
   "points_per_dollar": 1.0,
   "ticket_category_id": 1386794386507042916,
-  "ticket_logs_channel_id": 1400506290903716011,
-  "sales_logs_channel_id": 1400506326932521063,
+  "ticket_logs_channel_id": 1400506053346594966,
+  "sales_logs_channel_id": 1400506290903716011,
   "feedback_channel_id": 1400065067281551430,
   "staff_role_id": 1400056059766505573,
   "admin_role_id": 1400161564421652601,
