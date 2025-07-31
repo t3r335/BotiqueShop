@@ -161,7 +161,7 @@ class ProductDropdown(discord.ui.Select):
     def __init__(self):
         options = [
             discord.SelectOption(
-                label="أكانت",
+                label="افكتات",
                 description="تأثيرات وموارد التصميم",
                 emoji="📚"
             ),
@@ -208,7 +208,7 @@ class ProductDropdown(discord.ui.Select):
                 return
             
             # Send product-specific information as ephemeral (hidden) message
-            if selected_product == "أكانت":
+            if selected_product == "افكتات":
                 await self.handle_accounts_selection_ephemeral(interaction)
             elif selected_product == "نيتروهات":
                 await self.handle_nitro_selection_ephemeral(interaction)
@@ -338,27 +338,33 @@ class ProductDropdown(discord.ui.Select):
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
     async def handle_accounts_selection_ephemeral(self, interaction: discord.Interaction):
-        """Handle accounts product selection with ephemeral message"""
+        """Handle accounts (effects) product selection with ephemeral message"""
         embed = discord.Embed(
-            title="📚 أكانت - تأثيرات وموارد التصميم",
-            description="خدمات التأثيرات والموارد:",
+            title="📚 افكتات - تأثيرات وموارد التصميم",
+            description="لطلب افكت جديد، يرجى اتباع الخطوات التالية:",
             color=discord.Color.green()
         )
         
         embed.add_field(
-            name="📋 الخدمات المتوفرة",
-            value="• Photoshop Actions\n• Design Templates\n• Stock Photos\n• Video Effects\n• وأكثر...",
+            name="📋 المطلوب منك",
+            value="1️⃣ ابعت صورة الافكت المطلوب\n2️⃣ اكتب السعر المطلوب\n3️⃣ اكتب اسمك",
             inline=False
         )
         
         embed.add_field(
-            name="💡 ملاحظة",
-            value="يرجى وصف نوع التأثيرات أو الموارد المطلوبة.",
+            name="💡 مثال",
+            value="```\nالافكت: [صورة]\nالسعر: 50$\nالاسم: أحمد محمد\n```",
             inline=False
         )
         
-        await self.update_ticket_product(interaction, "أكانت", "في انتظار تحديد نوع التأثيرات")
-        view = GenericProductView("أكانت")
+        embed.add_field(
+            name="⚡ ملاحظة مهمة",
+            value="بعد إرسال جميع المعلومات، سيتم تنبيه الإدارة تلقائياً",
+            inline=False
+        )
+        
+        await self.update_ticket_product(interaction, "افكتات", "في انتظار إرسال تفاصيل الافكت")
+        view = EffectRequestView()
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
     async def handle_other_selection_ephemeral(self, interaction: discord.Interaction):
@@ -471,6 +477,109 @@ class OtherCategoryView(discord.ui.View):
             )
         except Exception as e:
             logging.error(f"خطأ في تحديث معلومات التذكرة: {e}")
+
+class EffectRequestView(discord.ui.View):
+    """View for effect requests with order summary"""
+    
+    def __init__(self):
+        super().__init__(timeout=1800)  # 30 minutes timeout
+        self.effect_image = None
+        self.effect_price = None
+        self.buyer_name = None
+        
+    @discord.ui.button(label="تم إرسال كل شيء", style=discord.ButtonStyle.success, emoji="✅")
+    async def complete_order(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Handle order completion and notify admin"""
+        try:
+            # Check if all required info is provided through recent messages
+            async for message in interaction.channel.history(limit=50):
+                if message.author == interaction.user:
+                    # Check for image
+                    if message.attachments and not self.effect_image:
+                        for attachment in message.attachments:
+                            if any(attachment.filename.lower().endswith(ext) for ext in ['.png', '.jpg', '.jpeg', '.gif', '.webp']):
+                                self.effect_image = attachment.url
+                                break
+                    
+                    # Check for price in message content
+                    content = message.content.lower()
+                    if ('$' in content or 'دولار' in content or 'سعر' in content) and not self.effect_price:
+                        self.effect_price = message.content
+                    
+                    # Check for name
+                    if ('اسم' in content or 'name' in content or len(message.content.split()) <= 3) and not self.buyer_name:
+                        # Simple heuristic: short messages might be names
+                        if len(message.content) < 50 and not ('$' in content or 'سعر' in content):
+                            self.buyer_name = message.content
+            
+            # If image not found, use user's name as default
+            if not self.buyer_name:
+                self.buyer_name = interaction.user.display_name
+            
+            # Create order summary embed
+            order_embed = discord.Embed(
+                title="📦 Lava Store - طلب افكت جديد",
+                color=discord.Color.blue()
+            )
+            
+            order_embed.add_field(
+                name="Product",
+                value="effect",
+                inline=True
+            )
+            
+            order_embed.add_field(
+                name="Price", 
+                value=self.effect_price if self.effect_price else "غير محدد",
+                inline=True
+            )
+            
+            order_embed.add_field(
+                name="Buyer Name",
+                value=self.buyer_name,
+                inline=True
+            )
+            
+            if self.effect_image:
+                order_embed.set_image(url=self.effect_image)
+            
+            order_embed.set_footer(text=f"طلب من: {interaction.user.display_name}")
+            order_embed.timestamp = interaction.created_at
+            
+            # Get admin role and notify
+            admin_role_id = interaction.client.config.get('staff_role_id')
+            admin_role = interaction.guild.get_role(admin_role_id) if admin_role_id else None
+            
+            # Send order summary
+            if admin_role:
+                await interaction.response.send_message(
+                    f"{admin_role.mention}",
+                    embed=order_embed
+                )
+            else:
+                await interaction.response.send_message(embed=order_embed)
+            
+            # Update ticket in database
+            query = '''UPDATE tickets SET product_name = ?, product_details = ? WHERE channel_id = ?'''
+            await interaction.client.db.execute_query(
+                query, ("افكتات", f"طلب مكتمل - {self.buyer_name}", interaction.channel.id)
+            )
+            
+            # Send confirmation message
+            confirmation_embed = discord.Embed(
+                title="✅ تم استلام طلبك",
+                description="شكراً لك! تم إرسال طلب الافكت للإدارة وسيتم الرد عليك قريباً.",
+                color=discord.Color.green()
+            )
+            
+            await interaction.followup.send(embed=confirmation_embed, ephemeral=True)
+            
+        except Exception as e:
+            logging.error(f"خطأ في إتمام طلب الافكت: {e}")
+            await interaction.response.send_message(
+                "❌ حدث خطأ أثناء معالجة طلبك. يرجى المحاولة مرة أخرى.",
+                ephemeral=True
+            )
 
 class GenericProductView(discord.ui.View):
     """Generic view for product completion"""
