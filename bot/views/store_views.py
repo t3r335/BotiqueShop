@@ -1,6 +1,6 @@
 import discord
 import logging
-from bot.config import Emojis
+from bot.emojis import Emojis
 
 
 class StoreView(discord.ui.View):
