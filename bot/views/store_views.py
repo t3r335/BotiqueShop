@@ -161,11 +161,6 @@ class ProductDropdown(discord.ui.Select):
     def __init__(self):
         options = [
             discord.SelectOption(
-                label="كردت",
-                description="كردت الألعاب والمنصات",
-                emoji="💳"
-            ),
-            discord.SelectOption(
                 label="أكانت",
                 description="تأثيرات وموارد التصميم",
                 emoji="📚"
@@ -186,9 +181,9 @@ class ProductDropdown(discord.ui.Select):
                 emoji="📢"
             ),
             discord.SelectOption(
-                label="تحويل عملات",
-                description="خدمات تحويل العملات",
-                emoji="🔄"
+                label="أخرى",
+                description="كردت، تحويل عملات، وعروض السيرفر",
+                emoji="📦"
             )
         ]
         
@@ -213,9 +208,7 @@ class ProductDropdown(discord.ui.Select):
                 return
             
             # Send product-specific information as ephemeral (hidden) message
-            if selected_product == "كردت":
-                await self.handle_credit_selection_ephemeral(interaction)
-            elif selected_product == "أكانت":
+            if selected_product == "أكانت":
                 await self.handle_accounts_selection_ephemeral(interaction)
             elif selected_product == "نيتروهات":
                 await self.handle_nitro_selection_ephemeral(interaction)
@@ -223,8 +216,8 @@ class ProductDropdown(discord.ui.Select):
                 await self.handle_visa_selection_ephemeral(interaction)
             elif selected_product == "بوستات":
                 await self.handle_posts_selection_ephemeral(interaction)
-            elif selected_product == "تحويل عملات":
-                await self.handle_currency_selection_ephemeral(interaction)
+            elif selected_product == "أخرى":
+                await self.handle_other_selection_ephemeral(interaction)
                 
         except Exception as e:
             logging.error(f"خطأ في اختيار المنتج: {e}")
@@ -329,8 +322,77 @@ class ProductDropdown(discord.ui.Select):
         view = GenericProductView("بوستات") 
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
-    async def handle_currency_selection_ephemeral(self, interaction: discord.Interaction):
-        """Handle currency exchange selection with ephemeral message"""
+    async def handle_accounts_selection_ephemeral(self, interaction: discord.Interaction):
+        """Handle accounts product selection with ephemeral message"""
+        embed = discord.Embed(
+            title="📚 أكانت - تأثيرات وموارد التصميم",
+            description="خدمات التأثيرات والموارد:",
+            color=discord.Color.green()
+        )
+        
+        embed.add_field(
+            name="📋 الخدمات المتوفرة",
+            value="• Photoshop Actions\n• Design Templates\n• Stock Photos\n• Video Effects\n• وأكثر...",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="💡 ملاحظة",
+            value="يرجى وصف نوع التأثيرات أو الموارد المطلوبة.",
+            inline=False
+        )
+        
+        await self.update_ticket_product(interaction, "أكانت", "في انتظار تحديد نوع التأثيرات")
+        view = GenericProductView("أكانت")
+        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+    
+    async def handle_other_selection_ephemeral(self, interaction: discord.Interaction):
+        """Handle other products selection with ephemeral message"""
+        embed = discord.Embed(
+            title="📦 أخرى - خدمات إضافية",
+            description="اختر نوع الخدمة المطلوبة:",
+            color=discord.Color.orange()
+        )
+        
+        # Create view with sub-options
+        view = OtherCategoryView()
+        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+
+class OtherCategoryView(discord.ui.View):
+    """View for other category sub-options"""
+    
+    def __init__(self):
+        super().__init__(timeout=600)
+    
+    @discord.ui.button(label="💳 كردت", style=discord.ButtonStyle.secondary)
+    async def credit_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Handle credit selection"""
+        embed = discord.Embed(
+            title="💳 كردت الألعاب والمنصات",
+            description="اختر نوع الكردت المطلوب:",
+            color=discord.Color.blue()
+        )
+        
+        embed.add_field(
+            name="📋 الأنواع المتوفرة",
+            value="• Steam Credit\n• PlayStation Credit\n• Xbox Credit\n• Nintendo eShop Credit\n• وأكثر...",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="💡 ملاحظة",
+            value="يرجى ذكر نوع الكردت والمبلغ المطلوب في رسالتك القادمة.",
+            inline=False
+        )
+        
+        # Update ticket with product info
+        await self.update_ticket_product(interaction, "كردت", "في انتظار تحديد نوع الكردت")
+        view = GenericProductView("كردت")
+        await interaction.response.edit_message(embed=embed, view=view)
+    
+    @discord.ui.button(label="🔄 تحويل عملات", style=discord.ButtonStyle.secondary)
+    async def currency_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Handle currency exchange selection"""
         embed = discord.Embed(
             title="🔄 تحويل عملات",
             description="خدمات تحويل العملات:",
@@ -349,9 +411,51 @@ class ProductDropdown(discord.ui.Select):
             inline=False
         )
         
+        # Update ticket with product info
         await self.update_ticket_product(interaction, "تحويل عملات", "في انتظار تحديد تفاصيل التحويل")
         view = GenericProductView("تحويل عملات")
-        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+        await interaction.response.edit_message(embed=embed, view=view)
+    
+    @discord.ui.button(label="📺 عرض موجود في سيرفر", style=discord.ButtonStyle.secondary)
+    async def server_offer_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Handle server offer selection"""
+        embed = discord.Embed(
+            title="📺 عرض موجود في سيرفر",
+            description="اختيار عرض من العروض المتاحة في السيرفر:",
+            color=discord.Color.purple()
+        )
+        
+        embed.add_field(
+            name="📋 العروض المتوفرة",
+            value="• عروض خاصة\n• خصومات موسمية\n• باقات مجمعة\n• عروض محدودة الوقت",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="💡 ملاحظة",
+            value="يرجى ذكر العرض المحدد الذي تريد الاستفادة منه.",
+            inline=False
+        )
+        
+        # Update ticket with product info
+        await self.update_ticket_product(interaction, "عرض موجود في سيرفر", "في انتظار تحديد العرض المطلوب")
+        view = GenericProductView("عرض موجود في سيرفر")
+        await interaction.response.edit_message(embed=embed, view=view)
+    
+    async def update_ticket_product(self, interaction: discord.Interaction, product_name: str, details: str):
+        """Update ticket with product information"""
+        try:
+            query = '''
+                UPDATE tickets 
+                SET product_name = ?, product_details = ?
+                WHERE channel_id = ?
+            '''
+            await interaction.client.db.execute_query(
+                query, 
+                (product_name, details, interaction.channel.id)
+            )
+        except Exception as e:
+            logging.error(f"خطأ في تحديث معلومات التذكرة: {e}")
     
     async def update_ticket_product(self, interaction: discord.Interaction, product_name: str, details: str):
         """Update ticket with product information"""
