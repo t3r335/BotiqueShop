@@ -1,0 +1,93 @@
+{
+  "tax_percentage": 5.0,
+  "points_per_dollar": 1.0,
+  "ticket_category_id": null,
+  "ticket_logs_channel_id": null,
+  "sales_logs_channel_id": null,
+  "feedback_channel_id": null,
+  "staff_role_id": null,
+  "admin_role_id": null,
+  "shop_channel_id": null,
+  "payment_methods": {
+    "credit": {
+      "enabled": true,
+      "channel_id": null,
+      "responsible_user": null
+    },
+    "paypal": {
+      "enabled": true,
+      "email": "your-paypal@email.com"
+    },
+    "bank_transfer": {
+      "enabled": true,
+      "bank_name": "اسم البنك",
+      "account_number": "رقم الحساب",
+      "account_holder": "اسم المستفيد"
+    }
+  },
+  "products": {
+    "تصميم": {
+      "available": true,
+      "base_price": 10.0,
+      "subcategories": {
+        "لوقو": {
+          "available": true,
+          "price": 15.0
+        },
+        "بانر": {
+          "available": true,
+          "price": 12.0
+        },
+        "أفاتار": {
+          "available": true,
+          "price": 8.0
+        }
+      }
+    },
+    "نيترو": {
+      "available": true,
+      "base_price": 5.0,
+      "subcategories": {
+        "Nitro Basic - شهري": {
+          "available": true,
+          "price": 3.0
+        },
+        "Nitro Basic - سنوي": {
+          "available": true,
+          "price": 30.0
+        },
+        "Nitro Gaming - شهري": {
+          "available": true,
+          "price": 10.0
+        },
+        "Nitro Gaming - سنوي": {
+          "available": true,
+          "price": 100.0
+        }
+      }
+    },
+    "حسابات": {
+      "available": true,
+      "base_price": 5.0,
+      "subcategories": {
+        "Netflix": {
+          "available": true,
+          "price": 15.0
+        },
+        "Spotify": {
+          "available": true,
+          "price": 10.0
+        },
+        "Disney+": {
+          "available": true,
+          "price": 12.0
+        }
+      }
+    },
+    "أخرى": {
+      "available": true,
+      "base_price": 0.0,
+      "subcategories": {}
+    }
+  }
+}
