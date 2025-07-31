@@ -419,18 +419,22 @@ class PrefixCommands(commands.Cog):
     
     @commands.command(name="tax", aliases=["ضريبة", "ضريبه"])
     async def calculate_tax(self, ctx, *, amount: str):
-        """حساب الضريبة - نتيجة مباشرة"""
+        """حساب الضريبة - الضريبة فقط - للتكت والغرف المحددة"""
+        
+        # التحقق من أن القناة هي تذكرة أو في غرفة مسموح بها
+        if not (ctx.channel.name.startswith('ticket-') or 
+                ctx.channel.id in self.bot.config.get('allowed_tax_channels', [])):
+            return
+        
         try:
             original, rate, tax, final = ProBotTax.calculate_tax(amount)
             
-            # رسالة مختصرة
-            result = f"**{ProBotTax.format_amount(original)}** + **{ProBotTax.format_amount(tax)}** = **{ProBotTax.format_amount(final)}**"
-            
-            await ctx.send(result)
+            # إرسال مبلغ الضريبة فقط
+            await ctx.send(f"**{ProBotTax.format_amount(tax)}**")
             
         except Exception as e:
             logging.error(f"خطأ في أمر tax: {e}")
-            await ctx.send("❌ مبلغ غير صحيح")
+            await ctx.send("❌")
     
     @commands.command(name="taxcalc", aliases=["حساب_ضريبة"])
     async def tax_calculator(self, ctx, *, amount: str):
@@ -532,12 +536,62 @@ class PrefixCommands(commands.Cog):
     
     @commands.command(name="t")
     async def tax_short(self, ctx, *, amount: str):
-        """حساب الضريبة - المبلغ النهائي فقط"""
+        """حساب الضريبة - المبلغ النهائي فقط - للتكت والغرف المحددة"""
+        
+        # التحقق من أن القناة هي تذكرة أو في غرفة مسموح بها
+        if not (ctx.channel.name.startswith('ticket-') or 
+                ctx.channel.id in self.bot.config.get('allowed_tax_channels', [])):
+            return
+            
         try:
             original, rate, tax, final = ProBotTax.calculate_tax(amount)
             await ctx.send(f"**{ProBotTax.format_amount(final)}**")
         except:
             await ctx.send("❌")
+    
+    @commands.command(name="addtaxchannel", aliases=["اضافة_قناة_ضريبة"])
+    @require_role("admin")
+    async def add_tax_channel(self, ctx, channel: discord.TextChannel = None):
+        """إضافة قناة مسموح بها لأوامر الضريبة (للإدارة فقط)"""
+        try:
+            channel = channel or ctx.channel
+            
+            allowed_channels = self.bot.config.get('allowed_tax_channels', [])
+            
+            if channel.id in allowed_channels:
+                await ctx.send(f"❌ القناة {channel.mention} مضافة مسبقاً لأوامر الضريبة.")
+                return
+            
+            allowed_channels.append(channel.id)
+            self.bot.config.set('allowed_tax_channels', allowed_channels)
+            
+            await ctx.send(f"✅ تم إضافة القناة {channel.mention} لأوامر الضريبة.\nالآن يمكن استخدام `-tax` و `-t` في هذه القناة.")
+            
+        except Exception as e:
+            logging.error(f"خطأ في إضافة قناة الضريبة: {e}")
+            await ctx.send("❌ حدث خطأ أثناء إضافة القناة.")
+    
+    @commands.command(name="removetaxchannel", aliases=["حذف_قناة_ضريبة"])
+    @require_role("admin")
+    async def remove_tax_channel(self, ctx, channel: discord.TextChannel = None):
+        """حذف قناة من أوامر الضريبة المسموحة (للإدارة فقط)"""
+        try:
+            channel = channel or ctx.channel
+            
+            allowed_channels = self.bot.config.get('allowed_tax_channels', [])
+            
+            if channel.id not in allowed_channels:
+                await ctx.send(f"❌ القناة {channel.mention} غير مضافة لأوامر الضريبة.")
+                return
+            
+            allowed_channels.remove(channel.id)
+            self.bot.config.set('allowed_tax_channels', allowed_channels)
+            
+            await ctx.send(f"✅ تم حذف القناة {channel.mention} من أوامر الضريبة.")
+            
+        except Exception as e:
+            logging.error(f"خطأ في حذف قناة الضريبة: {e}")
+            await ctx.send("❌ حدث خطأ أثناء حذف القناة.")
 
 async def setup(bot):
     await bot.add_cog(PrefixCommands(bot))

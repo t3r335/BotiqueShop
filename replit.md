@@ -38,12 +38,19 @@ This is a comprehensive Discord store bot designed to manage an online store dir
 - ✅ Privacy system activated (product selections now hidden)
 - ✅ Commission system working with 10% default rate
 - ✅ **NEW: Custom Discord emojis integrated for enhanced UI**
-- ✅ **NEW: Credit transfer tax system with fixed 5% rate - simple and fair**
+- ✅ **NEW: Credit transfer tax system with 5% rate and channel restrictions**
 - ✅ All core systems functioning properly with custom branding
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+
+### Tax System Requirements (Updated July 31, 2025):
+- Credit transfer tax: Fixed 5% rate on all amounts
+- Tax commands (-tax, -t) work only in tickets and specified channels
+- -tax command shows only the tax amount (e.g., "**500**")
+- -t command shows only the final total amount (e.g., "**10,500**")  
+- Channel restrictions: Commands work in ticket channels (starting with "ticket-") and admin-approved channels
 
 ## System Architecture
 
