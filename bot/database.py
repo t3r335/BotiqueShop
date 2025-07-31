@@ -43,6 +43,8 @@ class Database:
                         product_name TEXT,
                         product_details TEXT,
                         price REAL,
+                        commission_amount REAL DEFAULT 0.0,
+                        net_amount REAL DEFAULT 0.0,
                         points_awarded INTEGER,
                         ticket_id INTEGER,
                         ticket_name TEXT,
@@ -183,9 +185,9 @@ class Database:
             query = '''
                 INSERT INTO sales (
                     customer_id, customer_username, staff_id, staff_username,
-                    product_name, product_details, price, points_awarded,
-                    ticket_id, ticket_name, payment_method
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    product_name, product_details, price, commission_amount,
+                    net_amount, points_awarded, ticket_id, ticket_name, payment_method
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             '''
             params = (
                 sale_data['customer_id'],
@@ -195,6 +197,8 @@ class Database:
                 sale_data['product_name'],
                 sale_data.get('product_details', ''),
                 sale_data['price'],
+                sale_data.get('commission_amount', 0.0),
+                sale_data.get('net_amount', sale_data['price']),
                 sale_data['points_awarded'],
                 sale_data.get('ticket_id'),
                 sale_data.get('ticket_name'),

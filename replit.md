@@ -15,17 +15,22 @@ This is a comprehensive Discord store bot designed to manage an online store dir
 - Payment method selection (Credit, PayPal, Bank Transfer)
 - Staff commands for order management (-dn, -tax, -come, -close)
 - Admin commands for bot management (-say, -embed)
+- Commission system with percentage-based calculation (default 10%)
+- Commission tracking and statistics (-commission command)
+- Admin commission management (-setcommission command)
+- Enhanced sales database with commission and net amount tracking
 - Comprehensive logging system (ticket logs, sales logs)
 - HTML transcript generation for closed tickets
 - Points/loyalty system (1$ = 1 point, feedback rewards)
 - Feedback system with automatic reposting as embeds
 - Product availability management
 - Arabic language interface with proper RTL support
+- Separate emojis configuration file for easy customization
 
-⏳ **READY FOR DEPLOYMENT:**
-- Bot code is complete and functional
-- All core features implemented per user requirements
-- Waiting for Discord bot token to run
+✅ **RUNNING AND OPERATIONAL:**
+- Bot successfully deployed and connected to Discord
+- All systems functioning with Discord token integration
+- Database initialized and ready for transactions
 
 ## User Preferences
 

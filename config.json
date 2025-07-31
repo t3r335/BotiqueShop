@@ -1,13 +1,13 @@
 {
-  "tax_percentage": 5.0,
+  "tax_percentage": 8.0,
   "points_per_dollar": 1.0,
-  "ticket_category_id": null,
-  "ticket_logs_channel_id": null,
-  "sales_logs_channel_id": null,
-  "feedback_channel_id": null,
-  "staff_role_id": null,
-  "admin_role_id": null,
-  "shop_channel_id": null,
+  "ticket_category_id": 1386794386507042916,
+  "ticket_logs_channel_id": 1400506290903716011,
+  "sales_logs_channel_id": 1400506326932521063,
+  "feedback_channel_id": 1400065067281551430,
+  "staff_role_id": 1400056059766505573,
+  "admin_role_id": 1400161564421652601,
+  "shop_channel_id": 1400506351825719316,
   "payment_methods": {
     "credit": {
       "enabled": true,

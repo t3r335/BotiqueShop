@@ -2,6 +2,7 @@ import discord
 from discord.ext import commands
 import asyncio
 import logging
+import aiosqlite
 from bot.utils.permissions import require_role, require_ticket_channel
 from typing import Optional
 
@@ -48,9 +49,15 @@ class PrefixCommands(commands.Cog):
                     inline=True
                 )
             
-            # Calculate points
+            # Calculate commission and net amount
+            original_price = ticket_data.get('price', 0)
+            commission_percentage = self.bot.config.get('commission_percentage', 10.0)
+            commission_amount = original_price * (commission_percentage / 100)
+            net_amount = original_price - commission_amount
+            
+            # Calculate points based on original price
             points_per_dollar = self.bot.config.get('points_per_dollar', 1.0)
-            points_awarded = int(ticket_data.get('price', 0) * points_per_dollar)
+            points_awarded = int(original_price * points_per_dollar)
             
             if points_awarded > 0:
                 thank_embed.add_field(
@@ -70,7 +77,7 @@ class PrefixCommands(commands.Cog):
             
             await ctx.send(embed=thank_embed)
             
-            # Create sale record
+            # Create sale record with commission
             sale_data = {
                 'customer_id': ticket_data['customer_id'],
                 'customer_username': ticket_data['customer_username'],
@@ -78,7 +85,9 @@ class PrefixCommands(commands.Cog):
                 'staff_username': ctx.author.display_name,
                 'product_name': ticket_data.get('product_name', 'غير محدد'),
                 'product_details': ticket_data.get('product_details', ''),
-                'price': ticket_data.get('price', 0.0),
+                'price': original_price,
+                'commission_amount': commission_amount,
+                'net_amount': net_amount,
                 'points_awarded': points_awarded,
                 'ticket_id': ctx.channel.id,
                 'ticket_name': ctx.channel.name,
@@ -293,6 +302,119 @@ class PrefixCommands(commands.Cog):
             
         except Exception as e:
             logging.error(f"خطأ في معالجة رسالة التقييم: {e}")
+    
+    @commands.command(name="commission", aliases=["عمولة"])
+    @require_role("staff")
+    async def commission_stats(self, ctx):
+        """عرض إحصائيات العمولة والأرباح"""
+        try:
+            # جلب إحصائيات المبيعات
+            async with aiosqlite.connect(self.bot.db.db_path) as db:
+                cursor = await db.cursor()
+                
+                # إجمالي المبيعات
+                await cursor.execute("SELECT SUM(price), SUM(commission_amount), SUM(net_amount), COUNT(*) FROM sales")
+                total_stats = await cursor.fetchone()
+                
+                # إحصائيات هذا الشهر
+                await cursor.execute("""
+                    SELECT SUM(price), SUM(commission_amount), SUM(net_amount), COUNT(*) 
+                    FROM sales 
+                    WHERE strftime('%Y-%m', created_at) = strftime('%Y-%m', 'now')
+                """)
+                month_stats = await cursor.fetchone()
+                
+                # أفضل الموظفين بالعمولة
+                await cursor.execute("""
+                    SELECT staff_username, SUM(commission_amount), COUNT(*) 
+                    FROM sales 
+                    GROUP BY staff_id 
+                    ORDER BY SUM(commission_amount) DESC 
+                    LIMIT 5
+                """)
+                top_staff = await cursor.fetchall()
+            
+            commission_percentage = self.bot.config.get('commission_percentage', 10.0)
+            
+            embed = discord.Embed(
+                title="📊 إحصائيات العمولة والأرباح",
+                color=discord.Color.green()
+            )
+            
+            # إجمالي الإحصائيات
+            total_sales = total_stats[0] or 0
+            total_commission = total_stats[1] or 0
+            total_net = total_stats[2] or 0
+            total_count = total_stats[3] or 0
+            
+            embed.add_field(
+                name="📈 الإحصائيات الإجمالية",
+                value=f"**المبيعات:** ${total_sales:.2f}\n**العمولة ({commission_percentage}%):** ${total_commission:.2f}\n**الصافي:** ${total_net:.2f}\n**عدد البيعات:** {total_count}",
+                inline=True
+            )
+            
+            # إحصائيات الشهر الحالي
+            month_sales = month_stats[0] or 0
+            month_commission = month_stats[1] or 0
+            month_net = month_stats[2] or 0
+            month_count = month_stats[3] or 0
+            
+            embed.add_field(
+                name="📅 هذا الشهر",
+                value=f"**المبيعات:** ${month_sales:.2f}\n**العمولة:** ${month_commission:.2f}\n**الصافي:** ${month_net:.2f}\n**عدد البيعات:** {month_count}",
+                inline=True
+            )
+            
+            # أفضل الموظفين
+            if top_staff:
+                staff_text = ""
+                for i, (username, commission, count) in enumerate(top_staff, 1):
+                    staff_text += f"{i}. **{username}**: ${commission:.2f} ({count} بيعة)\n"
+                
+                embed.add_field(
+                    name="🏆 أفضل الموظفين (بالعمولة)",
+                    value=staff_text[:1024],
+                    inline=False
+                )
+            
+            embed.set_footer(text=f"نسبة العمولة الحالية: {commission_percentage}%")
+            await ctx.send(embed=embed)
+            
+        except Exception as e:
+            logging.error(f"خطأ في أمر commission: {e}")
+            await ctx.send("❌ حدث خطأ أثناء جلب إحصائيات العمولة.")
+    
+    @commands.command(name="setcommission", aliases=["تعيين_عمولة"])
+    @require_role("admin")
+    async def set_commission(self, ctx, percentage: float):
+        """تعيين نسبة العمولة الجديدة (للإدارة فقط)"""
+        try:
+            if not 0 <= percentage <= 50:
+                await ctx.send("❌ يجب أن تكون نسبة العمولة بين 0% و 50%")
+                return
+            
+            # تحديث نسبة العمولة في الإعدادات
+            self.bot.config.set('commission_percentage', percentage)
+            
+            embed = discord.Embed(
+                title="✅ تم تحديث نسبة العمولة",
+                description=f"تم تعيين نسبة العمولة إلى **{percentage}%**",
+                color=discord.Color.green()
+            )
+            
+            embed.add_field(
+                name="ملاحظة",
+                value="ستطبق النسبة الجديدة على جميع المبيعات القادمة",
+                inline=False
+            )
+            
+            await ctx.send(embed=embed)
+            
+        except ValueError:
+            await ctx.send("❌ يرجى إدخال رقم صحيح للنسبة المئوية")
+        except Exception as e:
+            logging.error(f"خطأ في أمر setcommission: {e}")
+            await ctx.send("❌ حدث خطأ أثناء تحديث نسبة العمولة.")
 
 async def setup(bot):
     await bot.add_cog(PrefixCommands(bot))

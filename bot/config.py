@@ -9,6 +9,7 @@ class Config:
         self.config_file = "config.json"
         self.default_config = {
             "tax_percentage": 5.0,
+            "commission_percentage": 10.0,  # نسبة العمولة من كل بيعة
             "points_per_dollar": 1.0,
             "ticket_category_id": None,
             "ticket_logs_channel_id": None,
