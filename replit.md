@@ -26,11 +26,16 @@ This is a comprehensive Discord store bot designed to manage an online store dir
 - Product availability management
 - Arabic language interface with proper RTL support
 - Separate emojis configuration file for easy customization
+- **NEW: Complete privacy system for customer discretion**
+- **NEW: Hidden product selections and payment methods**
+- **NEW: Ephemeral messages for sensitive interactions**
 
 ✅ **RUNNING AND OPERATIONAL:**
 - Bot successfully deployed and connected to Discord
+- Privacy system activated (product selections now hidden)
 - All systems functioning with Discord token integration
 - Database initialized and ready for transactions
+- Commission system working with 10% default rate
 
 ## User Preferences
 

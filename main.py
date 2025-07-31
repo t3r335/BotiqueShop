@@ -8,6 +8,7 @@ from bot.commands.slash_commands import SlashCommands
 from bot.commands.prefix_commands import PrefixCommands
 from bot.views.store_views import StoreView, ProductSelectionView
 from bot.config import Config
+from bot.privacy_config import PrivacySettings
 
 # Setup logging
 logging.basicConfig(
@@ -34,6 +35,7 @@ class DiscordStoreBot(commands.Bot):
         
         self.config = Config()
         self.db = Database()
+        self.privacy = PrivacySettings()
         
     async def setup_hook(self):
         """Called when the bot is starting up"""

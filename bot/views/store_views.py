@@ -242,7 +242,7 @@ class ProductDropdown(discord.ui.Select):
         )
         
         view = DesignDetailsView()
-        await interaction.followup.send(embed=embed, view=view)
+        await interaction.followup.send(embed=embed, view=view, ephemeral=True)
     
     async def handle_nitro_selection(self, interaction: discord.Interaction):
         """Handle nitro product selection"""
@@ -277,7 +277,7 @@ class ProductDropdown(discord.ui.Select):
         # Update ticket with product info
         await self.update_ticket_product(interaction, "حسابات", "في انتظار تحديد نوع الحساب")
         
-        await interaction.followup.send(embed=embed)
+        await interaction.followup.send(embed=embed, ephemeral=True)
     
     async def handle_other_selection(self, interaction: discord.Interaction):
         """Handle other products selection"""
@@ -296,7 +296,7 @@ class ProductDropdown(discord.ui.Select):
         # Update ticket with product info
         await self.update_ticket_product(interaction, "أخرى", "في انتظار تحديد التفاصيل")
         
-        await interaction.followup.send(embed=embed)
+        await interaction.followup.send(embed=embed, ephemeral=True)
     
     async def update_ticket_product(self, interaction: discord.Interaction, product_name: str, details: str):
         """Update ticket with product information"""
