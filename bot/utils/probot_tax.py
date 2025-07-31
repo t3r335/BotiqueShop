@@ -89,8 +89,8 @@ class ProBotTax:
     
     @staticmethod
     def format_amount(amount: int) -> str:
-        """تنسيق المبلغ بالفواصل"""
-        return f"{amount:,}"
+        """تنسيق المبلغ بدون فواصل مثل ProBot"""
+        return str(amount)
     
     @staticmethod
     def get_tax_info(amount: Union[int, str]) -> str:
