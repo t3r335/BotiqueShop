@@ -29,6 +29,7 @@ This is a comprehensive Discord store bot designed to manage an online store dir
 - **NEW: Complete privacy system for customer discretion**
 - **NEW: Hidden product selections and payment methods**
 - **NEW: Ephemeral messages for sensitive interactions**
+- **NEW: Unified product selection interface (no separate messages)**
 
 ✅ **RUNNING AND OPERATIONAL (Last Updated: July 31, 2025):**
 - ✅ Bot successfully connected to Discord Gateway and fully operational
@@ -39,6 +40,8 @@ This is a comprehensive Discord store bot designed to manage an online store dir
 - ✅ Commission system working with 10% default rate
 - ✅ **NEW: Custom Discord emojis integrated for enhanced UI**
 - ✅ **NEW: Credit transfer tax system with 5% rate and channel restrictions**
+- ✅ **NEW: Unified product selection - everything stays in same message**
+- ✅ **NEW: Fixed database commission_amount column issue**
 - ✅ All core systems functioning properly with custom branding
 
 ## User Preferences
