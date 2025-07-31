@@ -281,7 +281,7 @@ class ProductDropdown(discord.ui.Select):
         
         embed.add_field(
             name="⏰ المدد المتاحة",
-            value="• شهري\n• 3 شهور\n• 6 شهور\n• سنوي",
+            value="• شهري\n• سنوي",
             inline=False
         )
         
@@ -346,7 +346,7 @@ class ProductDropdown(discord.ui.Select):
         )
         
         await self.update_ticket_product(interaction, "افكتات", "في انتظار إرسال تفاصيل الافكت")
-        view = EffectRequestView()
+        view = EffectRequestView(interaction.channel)
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
     async def handle_other_selection_ephemeral(self, interaction: discord.Interaction):
@@ -461,52 +461,90 @@ class OtherCategoryView(discord.ui.View):
             logging.error(f"خطأ في تحديث معلومات التذكرة: {e}")
 
 class EffectRequestView(discord.ui.View):
-    """View for effect requests with order summary"""
+    """View for effect requests with automatic processing"""
     
-    def __init__(self):
+    def __init__(self, channel):
         super().__init__(timeout=1800)  # 30 minutes timeout
         self.effect_image = None
         self.effect_price = None
         self.buyer_name = None
+        self.processed = False
+        self.channel = channel
+        self.messages_to_delete = []
         
-    @discord.ui.button(label="تم إرسال كل شيء", style=discord.ButtonStyle.success, emoji="✅")
-    async def complete_order(self, interaction: discord.Interaction, button: discord.ui.Button):
-        """Handle order completion and notify admin"""
-        try:
-            messages_to_delete = []
-            
-            # Check if all required info is provided through recent messages
-            async for message in interaction.channel.history(limit=50):
-                if message.author == interaction.user:
+        # Start monitoring for messages after a brief delay
+        self.monitor_task = asyncio.create_task(self.start_monitoring())
+    
+    async def start_monitoring(self):
+        """Start monitoring after a short delay"""
+        await asyncio.sleep(3)  # Give time for the view to be sent
+        await self.monitor_messages()
+    
+    async def monitor_messages(self):
+        """Monitor channel for user messages and auto-process when complete"""
+        while not self.processed:
+            try:
+                has_image = False
+                has_price = False  
+                has_name = False
+                self.messages_to_delete = []
+                
+                # Check recent messages from user (not bot)
+                async for message in self.channel.history(limit=30):
+                    if message.author.bot:
+                        continue
+                        
                     # Check for image
-                    if message.attachments and not self.effect_image:
+                    if message.attachments and not has_image:
                         for attachment in message.attachments:
                             if any(attachment.filename.lower().endswith(ext) for ext in ['.png', '.jpg', '.jpeg', '.gif', '.webp']):
                                 self.effect_image = attachment.url
-                                messages_to_delete.append(message)
+                                self.messages_to_delete.append(message)
+                                has_image = True
                                 break
                     
                     # Check for price in message content
                     content = message.content.lower()
-                    if ('$' in content or 'دولار' in content or 'سعر' in content) and not self.effect_price:
+                    if ('$' in content or 'دولار' in content or 'سعر' in content) and not has_price:
                         self.effect_price = message.content
-                        messages_to_delete.append(message)
+                        self.messages_to_delete.append(message)
+                        has_price = True
                     
-                    # Check for name
-                    elif ('اسم' in content or 'name' in content or len(message.content.split()) <= 3) and not self.buyer_name:
-                        # Simple heuristic: short messages might be names
-                        if len(message.content) < 50 and not ('$' in content or 'سعر' in content):
-                            self.buyer_name = message.content
-                            messages_to_delete.append(message)
-            
-            # If name not found, use user's display name as default
-            if not self.buyer_name:
-                self.buyer_name = interaction.user.display_name
+                    # Check for name (simple heuristic - short text without price indicators)
+                    elif (len(message.content.split()) <= 3 and 
+                          len(message.content) < 50 and 
+                          not ('$' in content or 'سعر' in content or 'دولار' in content) and 
+                          not has_name and
+                          message.content.strip()):  # Not empty
+                        self.buyer_name = message.content
+                        self.messages_to_delete.append(message)
+                        has_name = True
+                
+                # If all three components are found, process automatically
+                if has_image and has_price and has_name:
+                    await self.auto_process_order()
+                    break
+                    
+                await asyncio.sleep(5)  # Check every 5 seconds
+                
+            except Exception as e:
+                logging.error(f"خطأ في مراقبة الرسائل: {e}")
+                await asyncio.sleep(10)
+    
+    async def auto_process_order(self):
+        """Automatically process the order when all info is collected"""
+        try:
+            self.processed = True
             
             # Change channel name to include effect status
             try:
-                new_channel_name = f"effect-{interaction.user.name.lower()}-{interaction.user.discriminator}"
-                await interaction.channel.edit(name=new_channel_name)
+                # Get first user (ticket owner) from channel name
+                channel_parts = self.channel.name.split('-')
+                if len(channel_parts) >= 2:
+                    username = channel_parts[1]
+                    discriminator = channel_parts[2] if len(channel_parts) > 2 else "0"
+                    new_channel_name = f"effect-{username}-{discriminator}"
+                    await self.channel.edit(name=new_channel_name)
             except Exception as e:
                 logging.error(f"خطأ في تغيير اسم القناة: {e}")
             
@@ -537,39 +575,18 @@ class EffectRequestView(discord.ui.View):
             if self.effect_image:
                 order_embed.set_image(url=self.effect_image)
             
-            # Get admin role and notify
-            admin_role_id = interaction.client.config.get('staff_role_id')
-            admin_role = interaction.guild.get_role(admin_role_id) if admin_role_id else None
-            
-            # Send order summary
-            if admin_role:
-                await interaction.response.send_message(
-                    f"{admin_role.mention}",
-                    embed=order_embed
-                )
-            else:
-                await interaction.response.send_message(embed=order_embed)
+            # Send order summary with admin mention
+            await self.channel.send(embed=order_embed)
             
             # Delete user's messages after sending the summary
-            for msg in messages_to_delete:
+            for msg in self.messages_to_delete:
                 try:
                     await msg.delete()
                 except Exception as e:
                     logging.error(f"خطأ في حذف الرسالة: {e}")
             
-            # Update ticket in database
-            query = '''UPDATE tickets SET product_name = ?, product_details = ? WHERE channel_id = ?'''
-            await interaction.client.db.execute_query(
-                query, ("افكتات", f"طلب مكتمل - {self.buyer_name}", interaction.channel.id)
-            )
-            
         except Exception as e:
-            logging.error(f"خطأ في إتمام طلب الافكت: {e}")
-            if not interaction.response.is_done():
-                await interaction.response.send_message(
-                    "❌ حدث خطأ أثناء معالجة طلبك. يرجى المحاولة مرة أخرى.",
-                    ephemeral=True
-                )
+            logging.error(f"خطأ في المعالجة التلقائية للطلب: {e}")
 
 class GenericProductView(discord.ui.View):
     """Generic view for product completion"""

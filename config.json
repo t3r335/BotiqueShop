@@ -56,14 +56,6 @@
         "Nitro Basic - سنوي": {
           "available": true,
           "price": 30.0
-        },
-        "Nitro Gaming - شهري": {
-          "available": true,
-          "price": 10.0
-        },
-        "Nitro Gaming - سنوي": {
-          "available": true,
-          "price": 100.0
         }
       }
     },
