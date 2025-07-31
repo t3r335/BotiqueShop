@@ -27,6 +27,46 @@
     }
   },
   "products": {
+    "تصميم": {
+      "available": true,
+      "base_price": 10.0,
+      "subcategories": {
+        "لوقو": {
+          "available": true,
+          "price": 15.0
+        },
+        "بانر": {
+          "available": true,
+          "price": 12.0
+        },
+        "أفاتار": {
+          "available": true,
+          "price": 8.0
+        }
+      }
+    },
+    "نيترو": {
+      "available": true,
+      "base_price": 5.0,
+      "subcategories": {
+        "Nitro Basic - شهري": {
+          "available": true,
+          "price": 3.0
+        },
+        "Nitro Basic - سنوي": {
+          "available": true,
+          "price": 30.0
+        },
+        "Nitro Gaming - شهري": {
+          "available": true,
+          "price": 10.0
+        },
+        "Nitro Gaming - سنوي": {
+          "available": true,
+          "price": 100.0
+        }
+      }
+    },
     "كردت": {
       "available": true,
       "base_price": 10.0,
@@ -43,10 +83,6 @@
         "Xbox Credit": {
           "available": true,
           "price": 15.0
-        },
-        "Nintendo eShop Credit": {
-          "available": true,
-          "price": 12.0
         }
       }
     },
@@ -66,10 +102,6 @@
         "Stock Photos": {
           "available": true,
           "price": 3.0
-        },
-        "Video Effects": {
-          "available": true,
-          "price": 10.0
         }
       }
     },
@@ -85,14 +117,6 @@
         "Nitro Classic - سنوي": {
           "available": true,
           "price": 30.0
-        },
-        "Nitro Plus - شهري": {
-          "available": true,
-          "price": 5.0
-        },
-        "Nitro Plus - سنوي": {
-          "available": true,
-          "price": 50.0
         }
       }
     },
@@ -108,14 +132,6 @@
         "Prepaid Card": {
           "available": true,
           "price": 15.0
-        },
-        "PayPal Balance": {
-          "available": true,
-          "price": 25.0
-        },
-        "Apple Pay Card": {
-          "available": true,
-          "price": 18.0
         }
       }
     },
@@ -135,10 +151,6 @@
         "Twitter Posts": {
           "available": true,
           "price": 3.0
-        },
-        "LinkedIn Posts": {
-          "available": true,
-          "price": 7.0
         }
       }
     },
@@ -147,23 +159,39 @@
       "base_price": 0.0,
       "description": "خدمات تحويل العملات",
       "subcategories": {
-        "USD to Local Currency": {
+        "USD to Local": {
           "available": true,
           "price": 0.0
         },
         "Crypto Exchange": {
           "available": true,
           "price": 0.0
-        },
-        "PayPal to Bank": {
-          "available": true,
-          "price": 0.0
-        },
-        "Bank Transfer": {
-          "available": true,
-          "price": 0.0
         }
       }
+    },
+    "حسابات": {
+      "available": true,
+      "base_price": 5.0,
+      "description": "حسابات منصات مختلفة",
+      "subcategories": {
+        "Netflix": {
+          "available": true,
+          "price": 15.0
+        },
+        "Spotify": {
+          "available": true,
+          "price": 10.0
+        },
+        "Disney+": {
+          "available": true,
+          "price": 12.0
+        }
+      }
+    },
+    "أخرى": {
+      "available": true,
+      "base_price": 0.0,
+      "subcategories": {}
     }
   },
   "allowed_tax_channels": []

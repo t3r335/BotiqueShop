@@ -1,167 +1,159 @@
 import discord
+from discord import ui
 import logging
+import asyncio
+from typing import Optional, Dict, Any
 from bot.emojis import Emojis
 
-
 class StoreView(discord.ui.View):
-    """Main store view with ticket creation"""
+    """Main store view with open ticket button"""
     
     def __init__(self):
         super().__init__(timeout=None)
-        self.add_item(StoreDropdown())
-
-    @discord.ui.button(label="إنشاء تذكرة دعم", style=discord.ButtonStyle.success, emoji="🎫", custom_id="store_create_ticket")
-    async def create_ticket(self, interaction: discord.Interaction, button: discord.ui.Button):
-        """Create a support ticket"""
+    
+    @discord.ui.button(
+        label="فتح تذكرة شراء",
+        style=discord.ButtonStyle.primary,
+        emoji=Emojis.OPEN_TICKET,
+        custom_id="open_ticket_button"
+    )
+    async def open_ticket(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Open new ticket"""
         try:
-            # Create ticket channel
-            category = interaction.guild.get_channel(interaction.client.config.get('ticket_category_id'))
-            if not category:
-                await interaction.response.send_message("❌ فئة التذاكر غير موجودة.", ephemeral=True)
+            # Check if bot is set up
+            if not interaction.client.config.is_setup_complete():
+                await interaction.response.send_message(
+                    "❌ البوت غير مُعدّ بالكامل بعد. يرجى إبلاغ الإدارة.",
+                    ephemeral=True
+                )
                 return
             
-            ticket_name = f"ticket-{interaction.user.name}-{interaction.user.discriminator}"
+            # Check if user already has an open ticket
+            guild = interaction.guild
+            user = interaction.user
             
+            # Find existing ticket
+            for channel in guild.channels:
+                if (isinstance(channel, discord.TextChannel) and 
+                    channel.name.startswith(f'ticket-{user.name.lower()}')):
+                    await interaction.response.send_message(
+                        f"❌ لديك تذكرة مفتوحة بالفعل: {channel.mention}",
+                        ephemeral=True
+                    )
+                    return
+            
+            await interaction.response.defer(ephemeral=True)
+            
+            # Get configuration
+            ticket_category_id = interaction.client.config.get('ticket_category_id')
+            staff_role_id = interaction.client.config.get('staff_role_id')
+            
+            ticket_category = guild.get_channel(ticket_category_id)
+            staff_role = guild.get_role(staff_role_id)
+            
+            if not ticket_category or not staff_role:
+                await interaction.followup.send(
+                    "❌ إعدادات البوت غير مكتملة. يرجى إبلاغ الإدارة.",
+                    ephemeral=True
+                )
+                return
+            
+            # Create ticket channel
             overwrites = {
-                interaction.guild.default_role: discord.PermissionOverwrite(read_messages=False),
-                interaction.user: discord.PermissionOverwrite(read_messages=True, send_messages=True),
-                interaction.guild.me: discord.PermissionOverwrite(read_messages=True, send_messages=True)
+                guild.default_role: discord.PermissionOverwrite(read_messages=False),
+                user: discord.PermissionOverwrite(
+                    read_messages=True,
+                    send_messages=True,
+                    attach_files=True,
+                    embed_links=True
+                ),
+                staff_role: discord.PermissionOverwrite(
+                    read_messages=True,
+                    send_messages=True,
+                    manage_messages=True,
+                    attach_files=True,
+                    embed_links=True
+                ),
+                guild.me: discord.PermissionOverwrite(
+                    read_messages=True,
+                    send_messages=True,
+                    manage_messages=True,
+                    attach_files=True,
+                    embed_links=True
+                )
             }
             
-            # Add staff role permissions
-            staff_role_id = interaction.client.config.get('staff_role_id')
-            if staff_role_id:
-                staff_role = interaction.guild.get_role(staff_role_id)
-                if staff_role:
-                    overwrites[staff_role] = discord.PermissionOverwrite(read_messages=True, send_messages=True)
-            
-            ticket_channel = await category.create_text_channel(
-                name=ticket_name,
+            channel_name = f"ticket-{user.name.lower()}-{user.discriminator}"
+            ticket_channel = await ticket_category.create_text_channel(
+                name=channel_name,
                 overwrites=overwrites
             )
             
-            # Create ticket in database
-            await interaction.client.db.create_ticket(
-                ticket_channel.id,
-                interaction.user.id,
-                interaction.user.display_name,
-                ticket_channel.name
-            )
+            # Create ticket record in database
+            ticket_data = {
+                'channel_id': ticket_channel.id,
+                'customer_id': user.id,
+                'customer_username': user.display_name
+            }
+            await interaction.client.db.create_ticket(ticket_data)
             
             # Send welcome message
             welcome_embed = discord.Embed(
-                title="🎫 مرحباً بك في تذكرة الدعم",
-                description=f"مرحباً {interaction.user.mention}! \nيرجى اختيار المنتج المطلوب من القائمة أدناه:",
+                title=f"{Emojis.STORE} أهلاً بك في متجرنا!",
+                description=f"مرحباً {user.mention}!\nالرجاء اختيار نوع المنتج الذي ترغب في شرائه من القائمة أدناه.",
                 color=discord.Color.blue()
             )
             
             welcome_embed.add_field(
-                name="📋 خطوات الطلب",
-                value="1. اختر نوع المنتج\n2. حدد المنتج المطلوب\n3. انتظر تواصل فريق العمل",
+                name="📋 تعليمات",
+                value="1. اختر نوع المنتج من القائمة\n2. حدد التفاصيل المطلوبة\n3. اختر طريقة الدفع\n4. ارفع إثبات الدفع",
                 inline=False
             )
             
+            welcome_embed.set_footer(text="فريق العمل سيساعدك قريباً!")
+            
             # Add product selection view
             product_view = ProductSelectionView()
-            await ticket_channel.send(embed=welcome_embed, view=product_view)
             
-            await interaction.response.send_message(
-                f"✅ تم إنشاء تذكرة الدعم بنجاح! {ticket_channel.mention}",
-                ephemeral=True
+            await ticket_channel.send(
+                f"{user.mention}",
+                embed=welcome_embed,
+                view=product_view
             )
             
             # Log ticket creation
             if hasattr(interaction.client, 'logging_manager'):
                 await interaction.client.logging_manager.log_ticket_action(
-                    "إنشاء تذكرة",
-                    {'channel_name': ticket_channel.name},
-                    interaction.user
+                    "فتح تذكرة",
+                    {
+                        'customer_id': user.id,
+                        'channel_id': ticket_channel.id
+                    }
                 )
             
+            await interaction.followup.send(
+                f"✅ تم إنشاء تذكرتك بنجاح! {ticket_channel.mention}",
+                ephemeral=True
+            )
+            
         except Exception as e:
-            logging.error(f"خطأ في إنشاء التذكرة: {e}")
-            await interaction.response.send_message("❌ حدث خطأ في إنشاء التذكرة.", ephemeral=True)
-
-
-class StoreDropdown(discord.ui.Select):
-    """Store navigation dropdown"""
-    
-    def __init__(self):
-        options = [
-            discord.SelectOption(
-                label="معلومات المتجر",
-                description="معلومات عامة حول المتجر وخدماتنا",
-                emoji="ℹ️"
-            ),
-            discord.SelectOption(
-                label="طرق الدفع",
-                description="الطرق المتاحة للدفع والاستلام",
-                emoji="💳"
-            ),
-            discord.SelectOption(
-                label="اتصل بنا",
-                description="معلومات التواصل والدعم الفني",
-                emoji="📞"
-            )
-        ]
-        
-        super().__init__(placeholder="اختر من القائمة للمزيد من المعلومات...", options=options, custom_id="store_dropdown")
-    
-    async def callback(self, interaction: discord.Interaction):
-        """Handle dropdown selection"""
-        selected = self.values[0]
-        
-        if selected == "معلومات المتجر":
-            embed = discord.Embed(
-                title="🏪 معلومات المتجر",
-                description="متجر شامل للخدمات الرقمية والمنتجات المتنوعة",
-                color=discord.Color.blue()
-            )
-            embed.add_field(
-                name="📦 منتجاتنا",
-                value="• كردت الألعاب والمنصات\n• أكانت وتأثيرات التصميم\n• اشتراكات النيترو\n• خدمات الفيزا والدفع\n• بوستات وسائل التواصل\n• تحويل العملات",
-                inline=False
-            )
-            
-        elif selected == "طرق الدفع":
-            embed = discord.Embed(
-                title="💳 طرق الدفع المتاحة",
-                description="نوفر عدة طرق دفع آمنة ومريحة",
-                color=discord.Color.green()
-            )
-            embed.add_field(
-                name="💰 الطرق المتاحة",
-                value="• الكردت والرصيد\n• PayPal\n• التحويل البنكي\n• العملات المشفرة",
-                inline=False
-            )
-            
-        elif selected == "اتصل بنا":
-            embed = discord.Embed(
-                title="📞 اتصل بنا",
-                description="نحن هنا لمساعدتك في أي وقت",
-                color=discord.Color.orange()
-            )
-            embed.add_field(
-                name="🕒 ساعات العمل",
-                value="نعمل على مدار الساعة لخدمتكم",
-                inline=False
-            )
-            embed.add_field(
-                name="⚡ الرد السريع",
-                value="نرد عادة خلال 24 ساعة كحد أقصى",
-                inline=False
-            )
-        
-        await interaction.response.send_message(embed=embed, ephemeral=True)
-
+            logging.error(f"خطأ في فتح التذكرة: {e}")
+            if not interaction.response.is_done():
+                await interaction.response.send_message(
+                    "❌ حدث خطأ أثناء فتح التذكرة.",
+                    ephemeral=True
+                )
+            else:
+                await interaction.followup.send("❌ حدث خطأ أثناء فتح التذكرة.")
 
 class ProductSelectionView(discord.ui.View):
-    """Product selection view for tickets"""
+    """Product selection view"""
     
     def __init__(self):
         super().__init__(timeout=None)
+        
+        # Add product selection dropdown
         self.add_item(ProductDropdown())
-
 
 class ProductDropdown(discord.ui.Select):
     """Product selection dropdown"""
@@ -171,12 +163,12 @@ class ProductDropdown(discord.ui.Select):
             discord.SelectOption(
                 label="كردت",
                 description="كردت الألعاب والمنصات",
-                emoji="💰"
+                emoji="💳"
             ),
             discord.SelectOption(
                 label="أكانت",
                 description="تأثيرات وموارد التصميم",
-                emoji="📚"
+                emoji="🎨"
             ),
             discord.SelectOption(
                 label="نيتروهات",
@@ -186,7 +178,7 @@ class ProductDropdown(discord.ui.Select):
             discord.SelectOption(
                 label="فيزا",
                 description="خدمات الدفع والبطاقات البنكية",
-                emoji="💳"
+                emoji="💰"
             ),
             discord.SelectOption(
                 label="بوستات",
@@ -197,20 +189,45 @@ class ProductDropdown(discord.ui.Select):
                 label="تحويل عملات",
                 description="خدمات تحويل العملات",
                 emoji="🔄"
+            ),
+            discord.SelectOption(
+                label="تصميم",
+                description="لوقو، بانر، أفاتار وأكثر",
+                emoji=Emojis.DESIGN
+            ),
+            discord.SelectOption(
+                label="نيترو",
+                description="اشتراكات Discord Nitro",
+                emoji=Emojis.NITRO
+            ),
+            discord.SelectOption(
+                label="حسابات",
+                description="حسابات المنصات المختلفة",
+                emoji=Emojis.ACCOUNTS
+            ),
+            discord.SelectOption(
+                label="أخرى",
+                description="منتجات أخرى",
+                emoji=Emojis.OTHER
             )
         ]
         
-        super().__init__(placeholder="اختر نوع المنتج...", options=options, custom_id="product_dropdown")
+        super().__init__(
+            placeholder="اختر نوع المنتج...",
+            options=options,
+            custom_id="product_selection"
+        )
     
     async def callback(self, interaction: discord.Interaction):
         """Handle product selection"""
         try:
             selected_product = self.values[0]
             
-            # Check if channel is a ticket
-            if not interaction.channel.name.startswith('ticket-'):
+            # Check product availability
+            is_available = await interaction.client.db.is_product_available(selected_product)
+            if not is_available:
                 await interaction.response.send_message(
-                    "❌ يمكن اختيار المنتجات في التذاكر فقط.",
+                    f"❌ عذراً، {selected_product} غير متوفر حالياً. يرجى اختيار منتج آخر.",
                     ephemeral=True
                 )
                 return
@@ -228,19 +245,849 @@ class ProductDropdown(discord.ui.Select):
                 await self.handle_posts_selection_ephemeral(interaction)
             elif selected_product == "تحويل عملات":
                 await self.handle_currency_selection_ephemeral(interaction)
+            elif selected_product == "تصميم":
+                await self.handle_design_selection_ephemeral(interaction)
+            elif selected_product == "نيترو":
+                await self.handle_nitro_selection_ephemeral(interaction)
+            elif selected_product == "حسابات":
+                await self.handle_accounts_selection_ephemeral(interaction)
+            elif selected_product == "أخرى":
+                await self.handle_other_selection_ephemeral(interaction)
                 
         except Exception as e:
             logging.error(f"خطأ في اختيار المنتج: {e}")
             await interaction.response.send_message(
-                "❌ حدث خطأ أثناء معالجة طلبك.",
+                "❌ حدث خطأ أثناء معالجة اختيارك.",
+                ephemeral=True
+            )
+    
+    async def handle_design_selection_ephemeral(self, interaction: discord.Interaction):
+        """Handle design product selection with ephemeral message"""
+        embed = discord.Embed(
+            title=f"{Emojis.DESIGN} لقد اخترت قسم التصاميم",
+            description="لإكمال طلبك، يرجى تزويدنا بالآتي:",
+            color=discord.Color.purple()
+        )
+        
+        embed.add_field(
+            name="📋 المطلوب",
+            value="""
+            1. **صورة الأفاتار** التي تريد استخدامها في التصميم
+            2. **الاسم أو النص** الذي تريد إضافته  
+            3. **الألوان المفضلة** (اختياري)
+            4. **نوع التصميم** (لوقو، بانر، أفاتار)
+            """,
+            inline=False
+        )
+        
+        view = DesignDetailsView()
+        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+    
+    async def handle_nitro_selection_ephemeral(self, interaction: discord.Interaction):
+        """Handle nitro product selection with ephemeral message"""
+        embed = discord.Embed(
+            title="💎 اختر نوع ومدة اشتراك النيترو",
+            color=discord.Color.purple()
+        )
+        
+        view = NitroSelectionView()
+        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+    
+    async def handle_accounts_selection_ephemeral(self, interaction: discord.Interaction):
+        """Handle accounts product selection with ephemeral message"""
+        embed = discord.Embed(
+            title="💻 لقد اخترت قسم الحسابات",
+            description="الرجاء كتابة نوع الحساب المطلوب والسعر المتفق عليه مع البائع.",
+            color=discord.Color.green()
+        )
+        
+        embed.add_field(
+            name="📋 أمثلة على الحسابات المتوفرة",
+            value="• Netflix\n• Spotify\n• Disney+\n• Adobe Creative Suite\n• وأكثر...",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="💡 ملاحظة",
+            value="يرجى ذكر نوع الحساب والسعر المتفق عليه في رسالتك القادمة.",
+            inline=False
+        )
+        
+        # Update ticket with product info
+        await self.update_ticket_product(interaction, "حسابات", "في انتظار تحديد نوع الحساب")
+        
+        view = AccountsDetailsView()
+        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+    
+    async def handle_other_selection_ephemeral(self, interaction: discord.Interaction):
+        """Handle other products selection with ephemeral message"""
+        embed = discord.Embed(
+            title="📦 منتجات أخرى",
+            description="يرجى وصف المنتج أو الخدمة التي تريدها بالتفصيل.",
+            color=discord.Color.orange()
+        )
+        
+        embed.add_field(
+            name="💡 يرجى تضمين",
+            value="• وصف المنتج أو الخدمة\n• السعر المتوقع أو المتفق عليه\n• أي تفاصيل إضافية مهمة",
+            inline=False
+        )
+        
+        # Update ticket with product info
+        await self.update_ticket_product(interaction, "أخرى", "في انتظار تحديد التفاصيل")
+        
+        # Show modal for custom product request
+        modal = CustomProductModal()
+        await interaction.response.send_modal(modal)
+    
+    async def design_done_callback(self, interaction: discord.Interaction):
+        """Handle design completion"""
+        embed = discord.Embed(
+            title="✅ تم استلام طلب التصميم",
+            description="شكراً لك! سيقوم فريق العمل بمراجعة طلبك وتحديد السعر قريباً.",
+            color=discord.Color.green()
+        )
+        
+        query = '''UPDATE tickets SET product_name = ?, product_details = ? WHERE channel_id = ?'''
+        await interaction.client.db.execute_query(
+            query, ("تصميم", "في انتظار مراجعة فريق العمل", interaction.channel.id)
+        )
+        
+        new_view = ProductSelectionView()
+        await interaction.response.edit_message(embed=embed, view=new_view)
+    
+    async def accounts_done_callback(self, interaction: discord.Interaction):
+        """Handle accounts completion"""
+        embed = discord.Embed(
+            title="✅ تم استلام طلب الحساب",
+            description="شكراً لك! سيقوم فريق العمل بمراجعة طلبك وتحديد توفر الحساب قريباً.",
+            color=discord.Color.green()
+        )
+        
+        query = '''UPDATE tickets SET product_name = ?, product_details = ? WHERE channel_id = ?'''
+        await interaction.client.db.execute_query(
+            query, ("حسابات", "في انتظار مراجعة فريق العمل", interaction.channel.id)
+        )
+        
+        new_view = ProductSelectionView()
+        await interaction.response.edit_message(embed=embed, view=new_view)
+    
+    async def other_done_callback(self, interaction: discord.Interaction):
+        """Handle other products completion"""
+        embed = discord.Embed(
+            title="✅ تم استلام طلب المنتج",
+            description="شكراً لك! سيقوم فريق العمل بمراجعة طلبك وتحديد السعر والتوفر قريباً.",
+            color=discord.Color.green()
+        )
+        
+        query = '''UPDATE tickets SET product_name = ?, product_details = ? WHERE channel_id = ?'''
+        await interaction.client.db.execute_query(
+            query, ("منتجات أخرى", "في انتظار مراجعة فريق العمل", interaction.channel.id)
+        )
+        
+        new_view = ProductSelectionView()
+        await interaction.response.edit_message(embed=embed, view=new_view)
+    
+    async def nitro_callback(self, interaction: discord.Interaction, nitro_type: str):
+        """Handle nitro type selection"""
+        # Create duration selection embed
+        embed = discord.Embed(
+            title=f"💎 {nitro_type}",
+            description="اختر مدة الاشتراك:",
+            color=discord.Color.purple()
+        )
+        
+        # Create new view with duration buttons and keep product selection
+        view = ProductSelectionView()
+        
+        monthly_btn = discord.ui.Button(label="شهري", style=discord.ButtonStyle.secondary, emoji="📅")
+        yearly_btn = discord.ui.Button(label="سنوي", style=discord.ButtonStyle.primary, emoji="📆")
+        
+        monthly_btn.callback = lambda i: self.nitro_duration_callback(i, nitro_type, "شهري")
+        yearly_btn.callback = lambda i: self.nitro_duration_callback(i, nitro_type, "سنوي")
+        
+        view.add_item(monthly_btn)
+        view.add_item(yearly_btn)
+        
+        await interaction.response.edit_message(embed=embed, view=view)
+    
+    async def nitro_duration_callback(self, interaction: discord.Interaction, nitro_type: str, duration: str):
+        """Handle nitro duration selection"""
+        product_name = f"{nitro_type} - {duration}"
+        
+        # Show payment selection embed
+        embed = discord.Embed(
+            title="✅ تم اختيار النيترو",
+            description=f"لقد اخترت: **{product_name}**\n\nاختر طريقة الدفع:",
+            color=discord.Color.green()
+        )
+        
+        # Update ticket
+        query = '''UPDATE tickets SET product_name = ?, product_details = ? WHERE channel_id = ?'''
+        await interaction.client.db.execute_query(
+            query, (product_name, f"نوع: {nitro_type}, المدة: {duration}", interaction.channel.id)
+        )
+        
+        # Create view with payment options and product selection
+        view = ProductSelectionView()
+        
+        credit_btn = discord.ui.Button(label="Credit", style=discord.ButtonStyle.primary, emoji="💳")
+        paypal_btn = discord.ui.Button(label="PayPal", style=discord.ButtonStyle.secondary, emoji="🏦")
+        bank_btn = discord.ui.Button(label="Bank Transfer", style=discord.ButtonStyle.secondary, emoji="🏧")
+        
+        credit_btn.callback = lambda i: self.payment_callback(i, "Credit", product_name, 10.0)
+        paypal_btn.callback = lambda i: self.payment_callback(i, "PayPal", product_name, 10.0)
+        bank_btn.callback = lambda i: self.payment_callback(i, "Bank Transfer", product_name, 10.0)
+        
+        view.add_item(credit_btn)
+        view.add_item(paypal_btn)
+        view.add_item(bank_btn)
+        
+        await interaction.response.edit_message(embed=embed, view=view)
+    
+    async def payment_callback(self, interaction: discord.Interaction, payment_method: str, product_name: str, price: float):
+        """Handle payment method selection"""
+        embed = discord.Embed(
+            title="💰 طريقة الدفع المختارة",
+            description=f"المنتج: **{product_name}**\nطريقة الدفع: **{payment_method}**\nالسعر: **${price:.2f}**",
+            color=discord.Color.blue()
+        )
+        
+        embed.add_field(
+            name="📋 الخطوات التالية",
+            value="يرجى إرسال إثبات الدفع كصورة في الدردشة، وسيقوم فريق العمل بمراجعته.",
+            inline=False
+        )
+        
+        # Update ticket with payment method
+        query = '''UPDATE tickets SET payment_method = ?, price = ? WHERE channel_id = ?'''
+        await interaction.client.db.execute_query(
+            query, (payment_method, price, interaction.channel.id)
+        )
+        
+        # Keep product selection available
+        view = ProductSelectionView()
+        proof_btn = discord.ui.Button(label="تم إرسال إثبات الدفع", style=discord.ButtonStyle.success, emoji="✅")
+        proof_btn.callback = lambda i: self.proof_callback(i, product_name, price, payment_method)
+        view.add_item(proof_btn)
+        
+        await interaction.response.edit_message(embed=embed, view=view)
+    
+    async def proof_callback(self, interaction: discord.Interaction, product_name: str, price: float, payment_method: str):
+        """Handle payment proof confirmation"""
+        staff_role_id = interaction.client.config.get('staff_role_id')
+        staff_role = interaction.guild.get_role(staff_role_id) if staff_role_id else None
+        
+        embed = discord.Embed(
+            title="✅ تم استلام إثبات الدفع",
+            description="شكراً لك! تم إبلاغ فريق العمل وسيتم مراجعة إثبات الدفع قريباً.",
+            color=discord.Color.green()
+        )
+        
+        if staff_role:
+            embed.add_field(
+                name="👥 فريق العمل",
+                value=f"{staff_role.mention} يرجى مراجعة إثبات الدفع أعلاه.",
+                inline=False
+            )
+        
+        embed.add_field(
+            name="📋 تفاصيل الطلب",
+            value=f"**المنتج:** {product_name}\n**السعر:** ${price:.2f}\n**طريقة الدفع:** {payment_method}",
+            inline=False
+        )
+        
+        # Keep product selection for future orders
+        view = ProductSelectionView()
+        await interaction.response.edit_message(embed=embed, view=view)
+        
+        # Mention staff in a separate message
+        if staff_role:
+            await interaction.followup.send(
+                f"{staff_role.mention} **تنبيه:** تم رفع إثبات دفع جديد في هذه التذكرة، يرجى المراجعة."
+            )
+    
+    async def create_design_selection(self, interaction: discord.Interaction):
+        """Create design product selection embed and view"""
+        embed = discord.Embed(
+            title=f"{Emojis.DESIGN} لقد اخترت قسم التصاميم",
+            description="لإكمال طلبك، يرجى تزويدنا بالآتي:",
+            color=discord.Color.purple()
+        )
+        
+        embed.add_field(
+            name="📋 المطلوب",
+            value="""
+            1. **صورة الأفاتার** التي تريد استخدامها في التصميم
+            2. **الاسم أو النص** الذي تريد إضافته  
+            3. **الألوان المفضلة** (اختياري)
+            4. **نوع التصميم** (لوقو، بانر، أفاتار)
+            """,
+            inline=False
+        )
+        
+        view = DesignDetailsView()
+        return embed, view
+    
+    async def create_nitro_selection(self, interaction: discord.Interaction):
+        """Create nitro product selection embed and view"""
+        embed = discord.Embed(
+            title="💎 اختر نوع ومدة اشتراك النيترو",
+            color=discord.Color.purple()
+        )
+        
+        view = NitroSelectionView()
+        return embed, view
+    
+    async def create_accounts_selection(self, interaction: discord.Interaction):
+        """Create accounts product selection embed and view"""
+        embed = discord.Embed(
+            title="💻 لقد اخترت قسم الحسابات",
+            description="الرجاء كتابة نوع الحساب المطلوب والسعر المتفق عليه مع البائع.",
+            color=discord.Color.green()
+        )
+        
+        embed.add_field(
+            name="📋 أمثلة على الحسابات المتوفرة",
+            value="• Netflix\n• Spotify\n• Disney+\n• Adobe Creative Suite\n• وأكثر...",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="💡 ملاحظة",
+            value="يرجى ذكر نوع الحساب والسعر المتفق عليه في رسالتك القادمة.",
+            inline=False
+        )
+        
+        # Update ticket with product info
+        await self.update_ticket_product(interaction, "حسابات", "في انتظار تحديد نوع الحساب")
+        
+        view = AccountsDetailsView()
+        return embed, view
+    
+    async def create_other_selection(self, interaction: discord.Interaction):
+        """Create other products selection embed and view"""
+        embed = discord.Embed(
+            title="📦 منتجات أخرى",
+            description="يرجى وصف المنتج أو الخدمة التي تريدها بالتفصيل.",
+            color=discord.Color.orange()
+        )
+        
+        embed.add_field(
+            name="💡 يرجى تضمين",
+            value="• وصف المنتج أو الخدمة\n• السعر المتوقع أو المتفق عليه\n• أي تفاصيل إضافية مهمة",
+            inline=False
+        )
+        
+        # Update ticket with product info
+        await self.update_ticket_product(interaction, "أخرى", "في انتظار تحديد التفاصيل")
+        
+        view = OtherDetailsView()
+        return embed, view
+    
+    async def update_ticket_product(self, interaction: discord.Interaction, product_name: str, details: str):
+        """Update ticket with product information"""
+        try:
+            query = '''
+                UPDATE tickets 
+                SET product_name = ?, product_details = ?
+                WHERE channel_id = ?
+            '''
+            await interaction.client.db.execute_query(
+                query, 
+                (product_name, details, interaction.channel.id)
+            )
+        except Exception as e:
+            logging.error(f"خطأ في تحديث معلومات التذكرة: {e}")
+
+class NitroSelectionView(discord.ui.View):
+    """Nitro type and duration selection"""
+    
+    def __init__(self):
+        super().__init__(timeout=300)
+    
+    @discord.ui.button(label="Nitro Basic", style=discord.ButtonStyle.secondary, emoji="💜")
+    async def nitro_basic(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.handle_nitro_type(interaction, "Nitro Basic")
+    
+    @discord.ui.button(label="Nitro Gaming", style=discord.ButtonStyle.primary, emoji="🎮")
+    async def nitro_gaming(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.handle_nitro_type(interaction, "Nitro Gaming")
+    
+    async def handle_nitro_type(self, interaction: discord.Interaction, nitro_type: str):
+        """Handle nitro type selection"""
+        view = NitroDurationView(nitro_type)
+        
+        embed = discord.Embed(
+            title=f"💎 {nitro_type}",
+            description="اختر مدة الاشتراك:",
+            color=discord.Color.purple()
+        )
+        
+        await interaction.response.edit_message(embed=embed, view=view)
+
+class NitroDurationView(discord.ui.View):
+    """Nitro duration selection"""
+    
+    def __init__(self, nitro_type: str):
+        super().__init__(timeout=300)
+        self.nitro_type = nitro_type
+    
+    @discord.ui.button(label="شهري", style=discord.ButtonStyle.secondary, emoji="📅")
+    async def monthly(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.handle_duration(interaction, "شهري")
+    
+    @discord.ui.button(label="سنوي", style=discord.ButtonStyle.primary, emoji="📆")
+    async def yearly(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.handle_duration(interaction, "سنوي")
+    
+    async def handle_duration(self, interaction: discord.Interaction, duration: str):
+        """Handle duration selection"""
+        product_name = f"{self.nitro_type} - {duration}"
+        
+        # Check availability
+        is_available = await interaction.client.db.is_product_available(product_name)
+        if not is_available:
+            await interaction.response.send_message(
+                f"❌ عذراً، {product_name} غير متوفر حالياً. يرجى اختيار خيار آخر.",
+                ephemeral=True
+            )
+            return
+        
+        # Get price from config
+        price = interaction.client.config.get(f'products.نيترو.subcategories.{product_name}.price', 0.0)
+        
+        embed = discord.Embed(
+            title="✅ تم تأكيد اختيارك",
+            description=f"**المنتج:** {product_name}\n**السعر:** ${price:.2f}",
+            color=discord.Color.green()
+        )
+        
+        # Update ticket with product info
+        query = '''
+            UPDATE tickets 
+            SET product_name = ?, product_details = ?, price = ?
+            WHERE channel_id = ?
+        '''
+        await interaction.client.db.execute_query(
+            query, 
+            (product_name, f"نوع: {self.nitro_type}, المدة: {duration}", price, interaction.channel.id)
+        )
+        
+        # Show payment options
+        payment_view = PaymentSelectionView(product_name, price)
+        
+        await interaction.response.edit_message(embed=embed, view=payment_view)
+
+class DesignDetailsView(discord.ui.View):
+    """Design details collection"""
+    
+    def __init__(self):
+        super().__init__(timeout=600)
+    
+    @discord.ui.button(label="تم إرفاق التفاصيل", style=discord.ButtonStyle.primary, emoji=Emojis.SUCCESS)
+    async def details_provided(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Confirm design details are provided"""
+        embed = discord.Embed(
+            title="✅ تم استلام طلب التصميم",
+            description="شكراً لك! سيقوم فريق العمل بمراجعة طلبك وتحديد السعر قريباً.",
+            color=discord.Color.green()
+        )
+        
+        # Update ticket
+        query = '''
+            UPDATE tickets 
+            SET product_name = ?, product_details = ?
+            WHERE channel_id = ?
+        '''
+        await interaction.client.db.execute_query(
+            query, 
+            ("تصميم", "في انتظار مراجعة فريق العمل", interaction.channel.id)
+        )
+        
+        await interaction.response.edit_message(embed=embed, view=None)
+
+class PaymentSelectionView(discord.ui.View):
+    """Payment method selection"""
+    
+    def __init__(self, product_name: str, price: float):
+        super().__init__(timeout=600)
+        self.product_name = product_name
+        self.price = price
+    
+    @discord.ui.button(label=f"{Emojis.CREDIT} Credit", style=discord.ButtonStyle.primary)
+    async def credit_payment(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.handle_payment_method(interaction, "Credit")
+    
+    @discord.ui.button(label=f"{Emojis.PAYPAL} PayPal", style=discord.ButtonStyle.secondary)
+    async def paypal_payment(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.handle_payment_method(interaction, "PayPal")
+    
+    @discord.ui.button(label=f"{Emojis.BANK} تحويل بنكي", style=discord.ButtonStyle.secondary)
+    async def bank_transfer(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.handle_payment_method(interaction, "تحويل بنكي")
+    
+    async def handle_payment_method(self, interaction: discord.Interaction, payment_method: str):
+        """Handle payment method selection"""
+        try:
+            # Update ticket with payment method
+            query = '''
+                UPDATE tickets 
+                SET payment_method = ?
+                WHERE channel_id = ?
+            '''
+            await interaction.client.db.execute_query(
+                query, 
+                (payment_method, interaction.channel.id)
+            )
+            
+            # Get payment information
+            payment_info = interaction.client.config.get(f'payment_methods.{payment_method.lower()}', {})
+            
+            embed = discord.Embed(
+                title=f"💰 معلومات الدفع - {payment_method}",
+                description="يرجى إتمام الدفع ثم إرفاق إثبات الدفع في هذه التذكرة.",
+                color=discord.Color.gold()
+            )
+            
+            embed.add_field(
+                name="المنتج",
+                value=self.product_name,
+                inline=True
+            )
+            
+            embed.add_field(
+                name="السعر",
+                value=f"${self.price:.2f}",
+                inline=True
+            )
+            
+            if payment_method == "Credit":
+                responsible_user = payment_info.get('responsible_user', '@اسم_المسؤول')
+                channel_id = payment_info.get('channel_id')
+                channel_mention = f"<#{channel_id}>" if channel_id else "#credits-room"
+                
+                embed.add_field(
+                    name="تعليمات الدفع",
+                    value=f"للدفع عبر Credit، يرجى تحويل المبلغ إلى الشخص التالي في قناة {channel_mention}:\nالشخص المسؤول: {responsible_user}",
+                    inline=False
+                )
+                
+            elif payment_method == "PayPal":
+                email = payment_info.get('email', 'your-paypal@email.com')
+                embed.add_field(
+                    name="تعليمات الدفع",
+                    value=f"للدفع عبر PayPal، يرجى التحويل إلى الإيميل التالي:\n**{email}**",
+                    inline=False
+                )
+                
+            elif payment_method == "تحويل بنكي":
+                bank_name = payment_info.get('bank_name', 'اسم البنك')
+                account_number = payment_info.get('account_number', 'رقم الحساب')
+                account_holder = payment_info.get('account_holder', 'اسم المستفيد')
+                
+                embed.add_field(
+                    name="تعليمات الدفع",
+                    value=f"""
+                    للدفع عبر التحويل البنكي، يرجى التحويل إلى:
+                    **اسم البنك:** {bank_name}
+                    **رقم الحساب:** {account_number}
+                    **اسم المستفيد:** {account_holder}
+                    """,
+                    inline=False
+                )
+            
+            embed.add_field(
+                name="⚠️ مهم",
+                value="بعد إتمام الدفع، يرجى إرفاق صورة إثبات الدفع في هذه التذكرة ليتم مراجعتها من قبل فريق العمل.",
+                inline=False
+            )
+            
+            await interaction.response.edit_message(embed=embed, view=None)
+            
+            # Send notification about payment proof requirement
+            proof_embed = discord.Embed(
+                title="📸 في انتظار إثبات الدفع",
+                description="يرجى إرفاق صورة إثبات الدفع لإكمال العملية.",
+                color=discord.Color.orange()
+            )
+            
+            # Setup payment proof listener
+            view = PaymentProofView(self.product_name, self.price, payment_method)
+            await interaction.followup.send(embed=proof_embed, view=view)
+            
+        except Exception as e:
+            logging.error(f"خطأ في معالجة طريقة الدفع: {e}")
+            await interaction.response.send_message(
+                "❌ حدث خطأ أثناء معالجة طريقة الدفع.",
                 ephemeral=True
             )
 
-    # New product handlers for the 6 categories
+class PaymentProofView(discord.ui.View):
+    """Payment proof handling"""
+    
+    def __init__(self, product_name: str, price: float, payment_method: str):
+        super().__init__(timeout=None)
+        self.product_name = product_name
+        self.price = price
+        self.payment_method = payment_method
+    
+    @discord.ui.button(label="تم إرفاق إثبات الدفع", style=discord.ButtonStyle.success, emoji="✅")
+    async def payment_proof_uploaded(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Handle payment proof confirmation"""
+        try:
+            # Get staff role
+            staff_role_id = interaction.client.config.get('staff_role_id')
+            staff_role = interaction.guild.get_role(staff_role_id) if staff_role_id else None
+            
+            embed = discord.Embed(
+                title="✅ تم استلام إثبات الدفع",
+                description="شكراً لك! تم إبلاغ فريق العمل وسيتم مراجعة إثبات الدفع قريباً.",
+                color=discord.Color.green()
+            )
+            
+            if staff_role:
+                embed.add_field(
+                    name="👥 فريق العمل",
+                    value=f"{staff_role.mention} يرجى مراجعة إثبات الدفع أعلاه.",
+                    inline=False
+                )
+            
+            embed.add_field(
+                name="📋 تفاصيل الطلب",
+                value=f"**المنتج:** {self.product_name}\n**السعر:** ${self.price:.2f}\n**طريقة الدفع:** {self.payment_method}",
+                inline=False
+            )
+            
+            await interaction.response.edit_message(embed=embed, view=None)
+            
+            # Mention staff in a separate message
+            if staff_role:
+                await interaction.followup.send(
+                    f"{staff_role.mention} **تنبيه:** تم رفع إثبات دفع جديد في هذه التذكرة، يرجى المراجعة."
+                )
+                
+        except Exception as e:
+            logging.error(f"خطأ في معالجة إثبات الدفع: {e}")
+            await interaction.response.send_message(
+                "❌ حدث خطأ أثناء معالجة إثبات الدفع.",
+                ephemeral=True
+            )
+
+class AccountsDetailsView(discord.ui.View):
+    """Accounts details confirmation view"""
+    
+    def __init__(self):
+        super().__init__(timeout=600)
+    
+    @discord.ui.button(label="تم تحديد نوع الحساب", style=discord.ButtonStyle.primary, emoji="💻")
+    async def account_specified(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Confirm account type is specified"""
+        embed = discord.Embed(
+            title="✅ تم استلام طلب الحساب",
+            description="شكراً لك! سيقوم فريق العمل بمراجعة طلبك وتحديد توفر الحساب قريباً.",
+            color=discord.Color.green()
+        )
+        
+        # Update ticket
+        query = '''
+            UPDATE tickets 
+            SET product_name = ?, product_details = ?
+            WHERE channel_id = ?
+        '''
+        await interaction.client.db.execute_query(
+            query, 
+            ("حسابات", "في انتظار مراجعة فريق العمل", interaction.channel.id)
+        )
+        
+        await interaction.response.edit_message(embed=embed, view=None)
+
+class OtherDetailsView(discord.ui.View):
+    """Other products details confirmation view"""
+    
+    def __init__(self):
+        super().__init__(timeout=600)
+    
+    @discord.ui.button(label="تم توضيح التفاصيل", style=discord.ButtonStyle.primary, emoji="📦")
+    async def details_specified(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Confirm product details are specified"""
+        embed = discord.Embed(
+            title="✅ تم استلام طلب المنتج",
+            description="شكراً لك! سيقوم فريق العمل بمراجعة طلبك وتحديد السعر والتوفر قريباً.",
+            color=discord.Color.green()
+        )
+        
+        # Update ticket
+        query = '''
+            UPDATE tickets 
+            SET product_name = ?, product_details = ?
+            WHERE channel_id = ?
+        '''
+        await interaction.client.db.execute_query(
+            query, 
+            ("منتجات أخرى", "في انتظار مراجعة فريق العمل", interaction.channel.id)
+        )
+        
+        await interaction.response.edit_message(embed=embed, view=None)
+
+class CustomProductModal(discord.ui.Modal):
+    """Modal for custom product requests"""
+    
+    def __init__(self):
+        super().__init__(title="طلب منتج مخصص", timeout=300)
+        
+        self.product_name = discord.ui.TextInput(
+            label="اسم المنتج أو الخدمة",
+            placeholder="مثال: تطبيق جوال، موقع ويب، خدمة تصميم خاصة...",
+            max_length=100,
+            required=True
+        )
+        
+        self.product_description = discord.ui.TextInput(
+            label="وصف تفصيلي للطلب",
+            placeholder="يرجى وصف ما تريده بالتفصيل، المميزات المطلوبة، أي ملاحظات خاصة...",
+            style=discord.TextStyle.paragraph,
+            max_length=1000,
+            required=True
+        )
+        
+        self.expected_price = discord.ui.TextInput(
+            label="السعر المتوقع أو المتفق عليه (اختياري)",
+            placeholder="مثال: $50، 100 دولار، حسب الاتفاق...",
+            max_length=50,
+            required=False
+        )
+        
+        self.add_item(self.product_name)
+        self.add_item(self.product_description)
+        self.add_item(self.expected_price)
+    
+    async def on_submit(self, interaction: discord.Interaction):
+        """Handle modal submission"""
+        try:
+            # Create detailed product request
+            product_details = f"""
+**اسم المنتج/الخدمة:** {self.product_name.value}
+
+**الوصف التفصيلي:**
+{self.product_description.value}
+
+**السعر المتوقع:** {self.expected_price.value if self.expected_price.value else "لم يحدد"}
+            """
+            
+            # Update ticket with custom product details
+            query = '''
+                UPDATE tickets 
+                SET product_name = ?, product_details = ?
+                WHERE channel_id = ?
+            '''
+            await interaction.client.db.execute_query(
+                query, 
+                ("منتجات أخرى", product_details, interaction.channel.id)
+            )
+            
+            # Create confirmation view with "Done" button
+            view = CustomProductConfirmView()
+            
+            embed = discord.Embed(
+                title="📝 تم استلام طلبك المخصص",
+                description=f"شكراً لك! تم تسجيل طلبك بالتفاصيل التالية:",
+                color=discord.Color.blue()
+            )
+            
+            embed.add_field(
+                name="🏷️ اسم المنتج/الخدمة",
+                value=self.product_name.value,
+                inline=False
+            )
+            
+            embed.add_field(
+                name="📋 الوصف التفصيلي", 
+                value=self.product_description.value[:500] + ("..." if len(self.product_description.value) > 500 else ""),
+                inline=False
+            )
+            
+            if self.expected_price.value:
+                embed.add_field(
+                    name="💰 السعر المتوقع",
+                    value=self.expected_price.value,
+                    inline=True
+                )
+            
+            embed.add_field(
+                name="📌 الخطوة التالية",
+                value="اضغط على زر 'تم' بالأسفل لإشعار فريق العمل بطلبك",
+                inline=False
+            )
+            
+            await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+            
+        except Exception as e:
+            logging.error(f"خطأ في معالجة الطلب المخصص: {e}")
+            await interaction.response.send_message(
+                "❌ حدث خطأ أثناء معالجة طلبك. يرجى المحاولة مرة أخرى.",
+                ephemeral=True
+            )
+
+class CustomProductConfirmView(discord.ui.View):
+    """Confirmation view for custom product requests"""
+    
+    def __init__(self):
+        super().__init__(timeout=600)
+    
+    @discord.ui.button(label="تم", style=discord.ButtonStyle.success, emoji="✅")
+    async def confirm_custom_product(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Confirm custom product request and notify staff"""
+        try:
+            # Get staff role
+            staff_role_id = interaction.client.config.get('staff_role_id')
+            staff_role = interaction.guild.get_role(staff_role_id) if staff_role_id else None
+            
+            embed = discord.Embed(
+                title="✅ تم إرسال طلبك بنجاح",
+                description="شكراً لك! تم إبلاغ فريق العمل بطلبك المخصص وسيتواصلون معك قريباً لمناقشة التفاصيل والسعر.",
+                color=discord.Color.green()
+            )
+            
+            embed.add_field(
+                name="⏰ وقت الاستجابة المتوقع",
+                value="عادة ما نرد خلال 24 ساعة",
+                inline=False
+            )
+            
+            await interaction.response.edit_message(embed=embed, view=None)
+            
+            # Send notification to staff in the ticket channel
+            if staff_role:
+                notification_embed = discord.Embed(
+                    title="🔔 طلب منتج مخصص جديد",
+                    description=f"تم استلام طلب منتج مخصص من {interaction.user.mention}",
+                    color=discord.Color.orange()
+                )
+                
+                notification_embed.add_field(
+                    name="📋 الإجراء المطلوب",
+                    value="يرجى مراجعة تفاصيل الطلب أعلاه والرد على العميل بالسعر والتوفر.",
+                    inline=False
+                )
+                
+                await interaction.followup.send(
+                    f"{staff_role.mention}",
+                    embed=notification_embed
+                )
+            
+        except Exception as e:
+            logging.error(f"خطأ في تأكيد الطلب المخصص: {e}")
+            await interaction.response.send_message(
+                "❌ حدث خطأ أثناء إرسال الطلب.",
+                ephemeral=True
+            )
+
+    # New product handlers for the additional categories
     async def handle_credit_selection_ephemeral(self, interaction: discord.Interaction):
         """Handle credit products selection"""
         embed = discord.Embed(
-            title="💰 كردت الألعاب والمنصات",
+            title="💳 كردت الألعاب والمنصات",
             description="اختر نوع الكردت المطلوب:",
             color=discord.Color.blue()
         )
@@ -257,7 +1104,7 @@ class ProductDropdown(discord.ui.Select):
     async def handle_effects_selection_ephemeral(self, interaction: discord.Interaction):
         """Handle effects/accounts selection"""
         embed = discord.Embed(
-            title="📚 أكانت وتأثيرات",
+            title="🎨 أكانت وتأثيرات",
             description="اختر نوع التأثيرات أو الموارد المطلوبة:",
             color=discord.Color.purple()
         )
@@ -291,7 +1138,7 @@ class ProductDropdown(discord.ui.Select):
     async def handle_visa_selection_ephemeral(self, interaction: discord.Interaction):
         """Handle visa/payment cards selection"""
         embed = discord.Embed(
-            title="💳 فيزا وخدمات الدفع",
+            title="💰 فيزا وخدمات الدفع",
             description="اختر نوع البطاقة أو الخدمة المطلوبة:",
             color=discord.Color.green()
         )
@@ -339,15 +1186,14 @@ class ProductDropdown(discord.ui.Select):
         view = GenericProductView("تحويل عملات")
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
 
-
 class GenericProductView(discord.ui.View):
     """Generic view for new product categories"""
     
     def __init__(self, product_type: str):
-        super().__init__(timeout=None)
+        super().__init__(timeout=600)
         self.product_type = product_type
     
-    @discord.ui.button(label="تم تحديد المنتج", style=discord.ButtonStyle.success, emoji="✅", custom_id="product_confirmed")
+    @discord.ui.button(label="تم تحديد المنتج", style=discord.ButtonStyle.success, emoji="✅")
     async def product_confirmed(self, interaction: discord.Interaction, button: discord.ui.Button):
         """Confirm product selection and notify staff"""
         try:
