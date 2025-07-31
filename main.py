@@ -7,6 +7,7 @@ from bot.database import Database
 from bot.commands.slash_commands import SlashCommands
 from bot.commands.prefix_commands import PrefixCommands
 from bot.views.store_views import StoreView, ProductSelectionView
+from bot.views.payment_confirmation import PaymentConfirmationView, PaymentInvoiceView
 from bot.config import Config
 from bot.privacy_config import PrivacySettings
 
@@ -45,6 +46,8 @@ class DiscordStoreBot(commands.Bot):
         # Add persistent views
         self.add_view(StoreView())
         self.add_view(ProductSelectionView())
+        self.add_view(PaymentConfirmationView())
+        self.add_view(PaymentInvoiceView())
         
         # Add cogs
         await self.add_cog(SlashCommands(self))

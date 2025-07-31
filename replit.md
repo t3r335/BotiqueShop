@@ -30,6 +30,8 @@ This is a comprehensive Discord store bot designed to manage an online store dir
 - **NEW: Hidden product selections and payment methods**
 - **NEW: Ephemeral messages for sensitive interactions**
 - **NEW: Unified product selection interface (no separate messages)**
+- **NEW: Payment confirmation system with ProBot-style invoices**
+- **NEW: Ephemeral (private) product selection responses for customer privacy**
 
 ✅ **RUNNING AND OPERATIONAL (Last Updated: July 31, 2025):**
 - ✅ Bot successfully connected to Discord Gateway and fully operational
@@ -42,6 +44,9 @@ This is a comprehensive Discord store bot designed to manage an online store dir
 - ✅ **NEW: Credit transfer tax system with 5% rate and channel restrictions**
 - ✅ **NEW: Unified product selection - everything stays in same message**
 - ✅ **NEW: Fixed database commission_amount column issue**
+- ✅ **NEW: Payment confirmation system with invoice generation**
+- ✅ **NEW: ProBot-style invoice system with serial numbers (INV-2025-XXXX)**
+- ✅ **NEW: Ephemeral product selections for enhanced privacy**
 - ✅ All core systems functioning properly with custom branding
 
 ## User Preferences

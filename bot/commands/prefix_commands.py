@@ -5,6 +5,7 @@ import logging
 import aiosqlite
 from bot.utils.permissions import require_role, require_ticket_channel
 from bot.utils.probot_tax import ProBotTax
+from bot.views.payment_confirmation import PaymentConfirmationView, PaymentInvoiceView
 from typing import Optional
 
 class PrefixCommands(commands.Cog):
@@ -127,8 +128,136 @@ class PrefixCommands(commands.Cog):
             logging.error(f"خطأ في أمر dn: {e}")
             await ctx.send("❌ حدث خطأ أثناء تسليم المنتج.")
     
-
+    @commands.command(name="confirm-payment", aliases=["cp"])
+    @require_role("staff")
+    @require_ticket_channel()
+    async def confirm_payment(self, ctx, member: discord.Member):
+        """تأكيد الدفع وإرسال فاتورة (للموظفين فقط)"""
+        try:
+            # Get ticket data
+            ticket_data = await self.bot.db.get_ticket(ctx.channel.id)
+            if not ticket_data:
+                await ctx.send("❌ لم يتم العثور على بيانات هذه التذكرة.", delete_after=5)
+                return
+            
+            # Ensure the mentioned member is the ticket customer
+            if member.id != ticket_data['customer_id']:
+                await ctx.send("❌ العضو المذكور ليس صاحب هذه التذكرة.", delete_after=5)
+                return
+            
+            # Generate invoice serial number
+            import random, datetime
+            current_year = datetime.datetime.now().year
+            serial_number = f"INV-{current_year}-{random.randint(1000, 9999):04d}"
+            
+            # Create invoice embed
+            invoice_embed = discord.Embed(
+                title="📊 عملية بيع جديدة ناجحة!",
+                color=discord.Color.green()
+            )
+            
+            # Add invoice details
+            invoice_embed.add_field(
+                name="رقم الفاتورة (Serial):",
+                value=f"`{serial_number}#`",
+                inline=False
+            )
+            
+            product_name = ticket_data.get('product_name', 'غير محدد')
+            price = ticket_data.get('price', 0)
+            
+            invoice_embed.add_field(
+                name="المنتج:",
+                value=f"تصميم {product_name}",
+                inline=False
+            )
+            
+            invoice_embed.add_field(
+                name="السعر:",
+                value=f"${price}",
+                inline=True
+            )
+            
+            invoice_embed.add_field(
+                name="المشتري:",
+                value=f"@{member.display_name}\nID: {member.id})",
+                inline=False
+            )
+            
+            invoice_embed.add_field(
+                name="البائع (عضو الفريق):",
+                value=f"@{ctx.author.display_name}",
+                inline=False
+            )
+            
+            # Add ticket link
+            guild_id = ctx.guild.id
+            channel_id = ctx.channel.id
+            ticket_link = f"https://discord.com/channels/{guild_id}/{channel_id}"
+            
+            invoice_embed.add_field(
+                name="رابط التذكرة:",
+                value=f"{ticket_link}",
+                inline=False
+            )
+            
+            # Send invoice as ephemeral message to customer
+            try:
+                await member.send(embed=invoice_embed)
+                await ctx.send(f"✅ تم إرسال فاتورة تأكيد الدفع إلى {member.mention} خاصاً.", delete_after=10)
+            except discord.Forbidden:
+                # If can't DM, send ephemeral in channel
+                await ctx.send(f"{member.mention}", embed=invoice_embed, delete_after=30)
+                await ctx.send("📋 تم إرسال الفاتورة أعلاه (ستختفي خلال 30 ثانية للخصوصية)", delete_after=5)
+            
+            # Log the payment confirmation
+            logging.info(f"تأكيد دفع - العميل: {member.display_name} ({member.id}), الفاتورة: {serial_number}, المنتج: {product_name}")
+            
+        except Exception as e:
+            logging.error(f"خطأ في تأكيد الدفع: {e}")
+            await ctx.send("❌ حدث خطأ أثناء تأكيد الدفع.", delete_after=5)
     
+    @commands.command(name="payment-panel", aliases=["pp"])
+    @require_role("staff")
+    @require_ticket_channel()
+    async def payment_panel(self, ctx):
+        """إضافة لوحة تأكيد الدفع (للموظفين فقط)"""
+        try:
+            embed = discord.Embed(
+                title="💰 لوحة إدارة المدفوعات",
+                description="استخدم الأزرار أدناه لإدارة عمليات الدفع:",
+                color=discord.Color.gold()
+            )
+            
+            embed.add_field(
+                name="✅ تأكيد استلام الدفع",
+                value="يرسل فاتورة للعميل ويؤكد استلام الدفع",
+                inline=False
+            )
+            
+            embed.add_field(
+                name="📋 إنشاء فاتورة",
+                value="ينشئ فاتورة فقط بدون تأكيد الدفع",
+                inline=False
+            )
+            
+            # Create view with both options
+            view = PaymentConfirmationView()
+            view.add_item(
+                discord.ui.Button(
+                    label="إنشاء فاتورة فقط",
+                    style=discord.ButtonStyle.secondary,
+                    emoji="📋",
+                    custom_id="generate_invoice"
+                )
+            )
+            
+            await ctx.send(embed=embed, view=view)
+            
+        except Exception as e:
+            logging.error(f"خطأ في إنشاء لوحة الدفع: {e}")
+            await ctx.send("❌ حدث خطأ أثناء إنشاء لوحة الدفع.")
+
     @commands.command(name="come")
     @require_role("staff")
     async def send_dm(self, ctx, member: discord.Member, *, message: str):
