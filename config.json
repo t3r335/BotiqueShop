@@ -67,9 +67,112 @@
         }
       }
     },
+    "كردت": {
+      "available": true,
+      "base_price": 10.0,
+      "description": "كردت الألعاب والمنصات",
+      "subcategories": {
+        "Steam Credit": {
+          "available": true,
+          "price": 10.0
+        },
+        "PlayStation Credit": {
+          "available": true,
+          "price": 15.0
+        },
+        "Xbox Credit": {
+          "available": true,
+          "price": 15.0
+        }
+      }
+    },
+    "أكانت": {
+      "available": true,
+      "base_price": 8.0,
+      "description": "تأثيرات وموارد التصميم",
+      "subcategories": {
+        "Photoshop Actions": {
+          "available": true,
+          "price": 5.0
+        },
+        "Design Templates": {
+          "available": true,
+          "price": 8.0
+        },
+        "Stock Photos": {
+          "available": true,
+          "price": 3.0
+        }
+      }
+    },
+    "نيتروهات": {
+      "available": true,
+      "base_price": 5.0,
+      "description": "اشتراكات Discord Nitro",
+      "subcategories": {
+        "Nitro Classic - شهري": {
+          "available": true,
+          "price": 3.0
+        },
+        "Nitro Classic - سنوي": {
+          "available": true,
+          "price": 30.0
+        }
+      }
+    },
+    "فيزا": {
+      "available": true,
+      "base_price": 20.0,
+      "description": "خدمات الدفع والبطاقات البنكية",
+      "subcategories": {
+        "Virtual Visa Card": {
+          "available": true,
+          "price": 20.0
+        },
+        "Prepaid Card": {
+          "available": true,
+          "price": 15.0
+        }
+      }
+    },
+    "بوستات": {
+      "available": true,
+      "base_price": 5.0,
+      "description": "منشورات وسائل التواصل",
+      "subcategories": {
+        "Instagram Posts": {
+          "available": true,
+          "price": 5.0
+        },
+        "Facebook Posts": {
+          "available": true,
+          "price": 5.0
+        },
+        "Twitter Posts": {
+          "available": true,
+          "price": 3.0
+        }
+      }
+    },
+    "تحويل عملات": {
+      "available": true,
+      "base_price": 0.0,
+      "description": "خدمات تحويل العملات",
+      "subcategories": {
+        "USD to Local": {
+          "available": true,
+          "price": 0.0
+        },
+        "Crypto Exchange": {
+          "available": true,
+          "price": 0.0
+        }
+      }
+    },
     "حسابات": {
       "available": true,
       "base_price": 5.0,
+      "description": "حسابات منصات مختلفة",
       "subcategories": {
         "Netflix": {
           "available": true,

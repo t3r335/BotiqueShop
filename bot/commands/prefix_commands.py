@@ -142,7 +142,63 @@ class PrefixCommands(commands.Cog):
             current_year = datetime.datetime.now().year
             serial_number = f"INV-{current_year}-{random.randint(1000, 9999):04d}"
             
-            # Create invoice embed
+            # Create enhanced invoice embed matching the design
+            invoice_embed = discord.Embed(
+                title="📊 فاتورة البيع",
+                description=f"```yaml\n.(confirm-payment/\n\n محتوى رسالة اللوق:\n```",
+                color=0x2F3136
+            )
+            
+            # Add invoice details
+            invoice_embed.add_field(
+                name="📈 عملية بيع جديدة ناجحة!",
+                value=f"**رقم الفاتورة (Serial):**\n`{serial_number}#`",
+                inline=False
+            )
+            
+            invoice_embed.add_field(
+                name="المنتج: Effect تصميم",
+                value=f"@اسم_العميل",
+                inline=True
+            )
+            
+            invoice_embed.add_field(
+                name=f"السعر: ${price}",
+                value="المشتري:",
+                inline=True
+            )
+            
+            invoice_embed.add_field(
+                name="",
+                value=f"({member.id} :ID)",
+                inline=False
+            )
+            
+            invoice_embed.add_field(
+                name="البائع (عضو الفريق):",
+                value=f"@اسم_البائع",
+                inline=False
+            )
+            
+            invoice_embed.add_field(
+                name="رابط التذكرة:",
+                value=f"https://discord.com/channels/{ctx.guild.id}/{ctx.channel.id}",
+                inline=False
+            )
+            
+            invoice_embed.set_footer(text=f"تم الإنشاء في {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+            
+            # Send invoice to customer privately
+            try:
+                await member.send(embed=invoice_embed)
+                await ctx.send(f"✅ تم إرسال الفاتورة إلى {member.mention} في الرسائل الخاصة.")
+            except discord.Forbidden:
+                # If DM is blocked, send in channel with ephemeral-like behavior
+                await ctx.send(f"{member.mention} الفاتورة أدناه:", embed=invoice_embed)
+                
+        except Exception as e:
+            logging.error(f"خطأ في إرسال الفاتورة: {e}")
+            await ctx.send("❌ حدث خطأ في إرسال الفاتورة.")
             invoice_embed = discord.Embed(
                 title="📊 عملية بيع جديدة ناجحة!",
                 color=discord.Color.green()
