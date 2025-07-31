@@ -116,7 +116,7 @@ class StoreView(discord.ui.View):
             product_view = ProductSelectionView()
             
             await ticket_channel.send(
-                f"{user.mention} {staff_role.mention}",
+                f"{user.mention}",
                 embed=welcome_embed,
                 view=product_view
             )
@@ -294,8 +294,9 @@ class ProductDropdown(discord.ui.Select):
         # Update ticket with product info
         await self.update_ticket_product(interaction, "أخرى", "في انتظار تحديد التفاصيل")
         
-        view = OtherDetailsView()
-        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+        # Show modal for custom product request
+        modal = CustomProductModal()
+        await interaction.response.send_modal(modal)
     
     async def design_done_callback(self, interaction: discord.Interaction):
         """Handle design completion"""
@@ -886,3 +887,156 @@ class OtherDetailsView(discord.ui.View):
         )
         
         await interaction.response.edit_message(embed=embed, view=None)
+
+class CustomProductModal(discord.ui.Modal):
+    """Modal for custom product requests"""
+    
+    def __init__(self):
+        super().__init__(title="طلب منتج مخصص", timeout=300)
+        
+        self.product_name = discord.ui.TextInput(
+            label="اسم المنتج أو الخدمة",
+            placeholder="مثال: تطبيق جوال، موقع ويب، خدمة تصميم خاصة...",
+            max_length=100,
+            required=True
+        )
+        
+        self.product_description = discord.ui.TextInput(
+            label="وصف تفصيلي للطلب",
+            placeholder="يرجى وصف ما تريده بالتفصيل، المميزات المطلوبة، أي ملاحظات خاصة...",
+            style=discord.TextStyle.paragraph,
+            max_length=1000,
+            required=True
+        )
+        
+        self.expected_price = discord.ui.TextInput(
+            label="السعر المتوقع أو المتفق عليه (اختياري)",
+            placeholder="مثال: $50، 100 دولار، حسب الاتفاق...",
+            max_length=50,
+            required=False
+        )
+        
+        self.add_item(self.product_name)
+        self.add_item(self.product_description)
+        self.add_item(self.expected_price)
+    
+    async def on_submit(self, interaction: discord.Interaction):
+        """Handle modal submission"""
+        try:
+            # Create detailed product request
+            product_details = f"""
+**اسم المنتج/الخدمة:** {self.product_name.value}
+
+**الوصف التفصيلي:**
+{self.product_description.value}
+
+**السعر المتوقع:** {self.expected_price.value if self.expected_price.value else "لم يحدد"}
+            """
+            
+            # Update ticket with custom product details
+            query = '''
+                UPDATE tickets 
+                SET product_name = ?, product_details = ?
+                WHERE channel_id = ?
+            '''
+            await interaction.client.db.execute_query(
+                query, 
+                ("منتجات أخرى", product_details, interaction.channel.id)
+            )
+            
+            # Create confirmation view with "Done" button
+            view = CustomProductConfirmView()
+            
+            embed = discord.Embed(
+                title="📝 تم استلام طلبك المخصص",
+                description=f"شكراً لك! تم تسجيل طلبك بالتفاصيل التالية:",
+                color=discord.Color.blue()
+            )
+            
+            embed.add_field(
+                name="🏷️ اسم المنتج/الخدمة",
+                value=self.product_name.value,
+                inline=False
+            )
+            
+            embed.add_field(
+                name="📋 الوصف التفصيلي", 
+                value=self.product_description.value[:500] + ("..." if len(self.product_description.value) > 500 else ""),
+                inline=False
+            )
+            
+            if self.expected_price.value:
+                embed.add_field(
+                    name="💰 السعر المتوقع",
+                    value=self.expected_price.value,
+                    inline=True
+                )
+            
+            embed.add_field(
+                name="📌 الخطوة التالية",
+                value="اضغط على زر 'تم' بالأسفل لإشعار فريق العمل بطلبك",
+                inline=False
+            )
+            
+            await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+            
+        except Exception as e:
+            logging.error(f"خطأ في معالجة الطلب المخصص: {e}")
+            await interaction.response.send_message(
+                "❌ حدث خطأ أثناء معالجة طلبك. يرجى المحاولة مرة أخرى.",
+                ephemeral=True
+            )
+
+class CustomProductConfirmView(discord.ui.View):
+    """Confirmation view for custom product requests"""
+    
+    def __init__(self):
+        super().__init__(timeout=600)
+    
+    @discord.ui.button(label="تم", style=discord.ButtonStyle.success, emoji="✅")
+    async def confirm_custom_product(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Confirm custom product request and notify staff"""
+        try:
+            # Get staff role
+            staff_role_id = interaction.client.config.get('staff_role_id')
+            staff_role = interaction.guild.get_role(staff_role_id) if staff_role_id else None
+            
+            embed = discord.Embed(
+                title="✅ تم إرسال طلبك بنجاح",
+                description="شكراً لك! تم إبلاغ فريق العمل بطلبك المخصص وسيتواصلون معك قريباً لمناقشة التفاصيل والسعر.",
+                color=discord.Color.green()
+            )
+            
+            embed.add_field(
+                name="⏰ وقت الاستجابة المتوقع",
+                value="عادة ما نرد خلال 24 ساعة",
+                inline=False
+            )
+            
+            await interaction.response.edit_message(embed=embed, view=None)
+            
+            # Send notification to staff in the ticket channel
+            if staff_role:
+                notification_embed = discord.Embed(
+                    title="🔔 طلب منتج مخصص جديد",
+                    description=f"تم استلام طلب منتج مخصص من {interaction.user.mention}",
+                    color=discord.Color.orange()
+                )
+                
+                notification_embed.add_field(
+                    name="📋 الإجراء المطلوب",
+                    value="يرجى مراجعة تفاصيل الطلب أعلاه والرد على العميل بالسعر والتوفر.",
+                    inline=False
+                )
+                
+                await interaction.followup.send(
+                    f"{staff_role.mention}",
+                    embed=notification_embed
+                )
+            
+        except Exception as e:
+            logging.error(f"خطأ في تأكيد الطلب المخصص: {e}")
+            await interaction.response.send_message(
+                "❌ حدث خطأ أثناء إرسال الطلب.",
+                ephemeral=True
+            )
