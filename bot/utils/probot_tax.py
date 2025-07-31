@@ -9,7 +9,10 @@ from typing import Union, Tuple
 class ProBotTax:
     """فئة حساب الضرائب مثل ProBot"""
     
-    # نسب الضرائب لكل فئة مبلغ (مثل ProBot)
+    # نسبة ضريبة ثابتة 5% لجميع المبالغ
+    FIXED_TAX_RATE = 0.05  # 5%
+    
+    # النظام السابق (يمكن تفعيله إذا أردت العودة للنظام المتدرج)
     TAX_BRACKETS = [
         (1000000, 0.20),      # أكثر من مليون - 20%
         (100000, 0.15),       # 100k - 999k - 15%
@@ -61,12 +64,8 @@ class ProBotTax:
                 raise ValueError("مبلغ غير صالح")
             amount = parsed_amount
         
-        # العثور على نسبة الضريبة المناسبة
-        tax_rate = 0.02  # النسبة الافتراضية
-        for min_amount, rate in ProBotTax.TAX_BRACKETS:
-            if amount >= min_amount:
-                tax_rate = rate
-                break
+        # استخدام نسبة الضريبة الثابتة 5%
+        tax_rate = ProBotTax.FIXED_TAX_RATE
         
         # حساب الضريبة والمبلغ النهائي
         tax_amount = int(amount * tax_rate)
@@ -86,19 +85,16 @@ class ProBotTax:
             original, rate, tax, final = ProBotTax.calculate_tax(amount)
             
             info = f"""
-**💰 حاسبة الضرائب - ProBot Style**
+**💰 حاسبة الضرائب - نسبة ثابتة 5%**
 
 🔸 **المبلغ الأصلي:** `{ProBotTax.format_amount(original)}` كريدت
 🔸 **نسبة الضريبة:** `{rate * 100:.0f}%`
 🔸 **مبلغ الضريبة:** `{ProBotTax.format_amount(tax)}` كريدت
 🔸 **المبلغ النهائي:** `{ProBotTax.format_amount(final)}` كريدت
 
-📊 **الفئات الضريبية:**
-• أقل من 1,000: 2%
-• 1,000 - 9,999: 5%
-• 10,000 - 99,999: 10%
-• 100,000 - 999,999: 15%
-• 1,000,000+: 20%
+📊 **نظام الضريبة:**
+• نسبة ثابتة 5% على جميع المبالغ
+• سهل وبسيط للجميع
             """.strip()
             
             return info
@@ -118,22 +114,8 @@ class ProBotTax:
                 raise ValueError("مبلغ غير صالح")
             final_amount = parsed_amount
         
-        # محاولة العثور على المبلغ الأصلي
-        for min_amount, rate in ProBotTax.TAX_BRACKETS:
-            # حساب المبلغ الأصلي المحتمل
-            original_estimate = int(final_amount / (1 + rate))
-            
-            # التحقق من صحة التقدير
-            if original_estimate >= min_amount:
-                tax_amount = int(original_estimate * rate)
-                calculated_final = original_estimate + tax_amount
-                
-                # إذا كان التقدير قريب من المبلغ النهائي
-                if abs(calculated_final - final_amount) <= 1:
-                    return original_estimate, rate, tax_amount, calculated_final
-        
-        # إذا لم نجد تطابق دقيق، استخدم النسبة الافتراضية
-        rate = 0.02
+        # حساب المبلغ الأصلي باستخدام النسبة الثابتة 5%
+        rate = ProBotTax.FIXED_TAX_RATE
         original_estimate = int(final_amount / (1 + rate))
         tax_amount = int(original_estimate * rate)
         calculated_final = original_estimate + tax_amount
