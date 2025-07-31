@@ -7,12 +7,12 @@ class Emojis:
     """فئة تحتوي على جميع الإيموجيات المستخدمة في البوت"""
     
     # إيموجيات المتجر والمنتجات
-    STORE = "🛒"
-    TICKET = "🎫"
-    DESIGN = "🎨"
-    NITRO = "<a:1052639639695015996:1386761240793190582>"
-    ACCOUNTS = "<:FancyPepe:1382425385756659762>"
-    OTHER = "<:z_RTN_HastagRed:1400526693751328768>"
+    STORE = "🛒"  # متجر
+    TICKET = "🎫"  # تذكرة
+    DESIGN = "✏️"  # تصميم
+    NITRO = "💎"  # نيترو
+    ACCOUNTS = "📚"  # أكانت
+    OTHER = "📦"  # أخرى
     
     # إيموجيات طرق الدفع
     CREDIT = "💳"
@@ -20,16 +20,16 @@ class Emojis:
     BANK = "🏦"
     
     # إيموجيات النظام
-    SUCCESS = "✅"
-    ERROR = "❌"
-    WARNING = "⚠️"
-    INFO = "ℹ️"
-    LOADING = "⏳"
+    SUCCESS = "✅"  # نجح
+    ERROR = "❌"  # خطأ
+    WARNING = "⚠️"  # تحذير
+    INFO = "ℹ️"  # معلومات
+    LOADING = "⏳"  # تحميل
     
     # إيموجيات النقاط والمكافآت
-    POINTS = "🎁"
-    STAR = "⭐"
-    GOLD = "🏆"
+    POINTS = "🎁"  # نقاط
+    STAR = "⭐"  # نجمة
+    GOLD = "🏆"  # ذهب
     
     # إيموجيات التفاعل
     LIKE = "👍"
@@ -38,10 +38,10 @@ class Emojis:
     FIRE = "🔥"
     
     # إيموجيات التذاكر والدعم
-    OPEN_TICKET = "🎫"
-    CLOSE_TICKET = "🔒"
-    STAFF = "👨‍💼"
-    CUSTOMER = "👤"
+    OPEN_TICKET = "🎫"  # فتح تذكرة
+    CLOSE_TICKET = "❌"  # إغلاق تذكرة
+    STAFF = "👤"  # موظف
+    CUSTOMER = "👤"  # عميل
     
     # إيموجيات المبيعات واللوقات
     SALE = "📈"
@@ -78,22 +78,22 @@ class Emojis:
     RATING = "⭐"
     
     # إيموجيات الأرقام (للاستخدام في القوائم)
-    ONE = "<:11289one:1400522446276263936>"
-    TWO = "<:59886two:1400522448364896396>"
-    THREE = "<:92214three:1400522450864701467>"
-    FOUR = "<:84104four:1400522453888929943>"
-    FIVE = "<:95974five:1400522455813980352>"
+    ONE = "1️⃣"
+    TWO = "2️⃣"
+    THREE = "3️⃣"
+    FOUR = "4️⃣"
+    FIVE = "5️⃣"
     
     # إيموجيات إضافية للتصميم
-    LOGO = "<a:discord_logo:1400522458397675663>"
-    BANNER = "<:white_rules:1400522461228957908>"
-    AVATAR = "<a:white_fire:1400522464169038047>"
+    LOGO = "✏️"  # لوقو
+    BANNER = "🖼️"  # بانر
+    AVATAR = "👤"  # أفاتار
     
     # إيموجيات الحسابات والمنصات
-    NETFLIX = "<:Netflix:1400522652879425727>"
-    SPOTIFY = "<:SpotifyLogo:1400522466903982170>"
-    DISNEY = "<:disney:1381720534022225972>"
-    ADOBE = "🎨"
+    NETFLIX = "📺"  # نتفلكس
+    SPOTIFY = "🎵"  # سبوتيفاي
+    DISNEY = "🏰"  # ديزني
+    ADOBE = "🎨"  # أدوبي
     
     @classmethod
     def get_product_emoji(cls, product_name: str) -> str:
