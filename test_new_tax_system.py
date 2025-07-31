@@ -14,16 +14,16 @@ def test_new_tax_system():
     test_amounts = ["1k", "5k", "10k", "50k", "100k", "500k", "1m"]
     
     print("🔤 **طريقة الاستخدام الجديدة:**")
-    print("tax 10k  → الضريبة فقط")
-    print("-t 10k   → المبلغ النهائي")
+    print("tax 10k  → المبلغ المطلوب للتحويل")
+    print("-t 10k   → المبلغ المطلوب للتحويل")
     print()
     
     for amount in test_amounts:
         original, rate, tax, final = ProBotTax.calculate_tax(amount)
         
         print(f"📊 **{amount.upper()}** ({ProBotTax.format_amount(original)} كريديت)")
-        print(f"   tax {amount}  → **{ProBotTax.format_amount(tax)}**")
-        print(f"   -t {amount}   → **{ProBotTax.format_amount(final)}**")
+        print(f"   tax {amount}  → **{ProBotTax.format_amount(final)}** (احول هذا المبلغ)")
+        print(f"   -t {amount}   → **{ProBotTax.format_amount(final)}** (نفس الناتج)")
         print()
 
 def test_permissions():

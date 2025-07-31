@@ -450,8 +450,8 @@ class PrefixCommands(commands.Cog):
         try:
             original, rate, tax, final = ProBotTax.calculate_tax(amount_text)
             
-            # إرسال مبلغ الضريبة فقط
-            await message.channel.send(f"**{ProBotTax.format_amount(tax)}**")
+            # إرسال المبلغ المطلوب للتحويل (الأصلي + الضريبة)
+            await message.channel.send(f"**{ProBotTax.format_amount(final)}**")
             
         except Exception as e:
             logging.error(f"خطأ في أمر tax: {e}")

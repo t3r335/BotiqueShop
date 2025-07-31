@@ -47,8 +47,8 @@ Preferred communication style: Simple, everyday language.
 
 ### Tax System Requirements (Updated July 31, 2025):
 - Credit transfer tax: Fixed 5% rate on all amounts
-- "tax 10k" command (no prefix) shows only the tax amount (e.g., "**500**")
-- "-t 10k" command shows only the final total amount (e.g., "**10,500**")  
+- "tax 10k" command (no prefix) shows the total amount to transfer (original + tax, e.g., "**10,500**")
+- "-t 10k" command shows the same total amount (e.g., "**10,500**")  
 - Channel restrictions: Commands work in:
   - Ticket channels (starting with "ticket-")
   - Admin-approved channels  
