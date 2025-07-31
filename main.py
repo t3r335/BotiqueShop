@@ -43,9 +43,9 @@ class DiscordStoreBot(commands.Bot):
         # Initialize database
         await self.db.initialize()
         
-        # Add persistent views - simplified version
-        # self.add_view(StoreView())
-        # self.add_view(ProductSelectionView())
+        # Add persistent views
+        self.add_view(StoreView())
+        self.add_view(ProductSelectionView())
         self.add_view(PaymentConfirmationView())
         self.add_view(PaymentInvoiceView())
         
@@ -66,21 +66,12 @@ class DiscordStoreBot(commands.Bot):
         if self.user:
             logging.info(f'Bot ID: {self.user.id}')
         
-        # Set initial bot status to "Space world"
+        # Set bot status
         await self.change_presence(
-            activity=discord.Activity(type=discord.ActivityType.playing, name="Space world"),
-            status=discord.Status.online
-        )
-        
-        # After 10 seconds, change to "dev by lord"
-        asyncio.create_task(self.change_status_after_delay())
-    
-    async def change_status_after_delay(self):
-        """Change bot status to 'dev by lord' after 10 seconds"""
-        await asyncio.sleep(10)
-        await self.change_presence(
-            activity=discord.Activity(type=discord.ActivityType.playing, name="dev by lord"),
-            status=discord.Status.online
+            activity=discord.Activity(
+                type=discord.ActivityType.watching,
+                name="متجر ديسكورد | /shop"
+            )
         )
     
     async def on_command_error(self, ctx, error):

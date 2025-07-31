@@ -1,5 +1,6 @@
 import discord
 import logging
+from bot.config import Emojis
 
 
 class StoreView(discord.ui.View):
@@ -9,7 +10,7 @@ class StoreView(discord.ui.View):
         super().__init__(timeout=None)
         self.add_item(StoreDropdown())
 
-    @discord.ui.button(label="إنشاء تذكرة دعم", style=discord.ButtonStyle.success, emoji="🎫", custom_id="create_ticket_btn")
+    @discord.ui.button(label="إنشاء تذكرة دعم", style=discord.ButtonStyle.success, emoji="🎫")
     async def create_ticket(self, interaction: discord.Interaction, button: discord.ui.Button):
         """Create a support ticket"""
         try:
@@ -104,7 +105,7 @@ class StoreDropdown(discord.ui.Select):
             )
         ]
         
-        super().__init__(placeholder="اختر من القائمة للمزيد من المعلومات...", options=options, custom_id="store_dropdown")
+        super().__init__(placeholder="اختر من القائمة للمزيد من المعلومات...", options=options)
     
     async def callback(self, interaction: discord.Interaction):
         """Handle dropdown selection"""
@@ -199,7 +200,7 @@ class ProductDropdown(discord.ui.Select):
             )
         ]
         
-        super().__init__(placeholder="اختر نوع المنتج...", options=options, custom_id="product_dropdown")
+        super().__init__(placeholder="اختر نوع المنتج...", options=options)
     
     async def callback(self, interaction: discord.Interaction):
         """Handle product selection"""
@@ -343,7 +344,7 @@ class GenericProductView(discord.ui.View):
     """Generic view for new product categories"""
     
     def __init__(self, product_type: str):
-        super().__init__(timeout=None)
+        super().__init__(timeout=600)
         self.product_type = product_type
     
     @discord.ui.button(label="تم تحديد المنتج", style=discord.ButtonStyle.success, emoji="✅")
