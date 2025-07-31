@@ -202,24 +202,300 @@ class ProductDropdown(discord.ui.Select):
                 )
                 return
             
-            # Create product-specific embed and view in the same message
+            # Create product-specific embed but keep the original view
             if selected_product == "تصميم":
-                embed, view = await self.create_design_selection(interaction)
+                embed = await self.create_design_embed(interaction)
+                # Add design-specific button to the existing view
+                design_button = discord.ui.Button(
+                    label="تم إرفاق التفاصيل", 
+                    style=discord.ButtonStyle.primary, 
+                    emoji="🎨",
+                    custom_id=f"design_done_{interaction.user.id}"
+                )
+                design_button.callback = self.design_done_callback
+                self.view.add_item(design_button)
+                
             elif selected_product == "نيترو":
-                embed, view = await self.create_nitro_selection(interaction)
+                embed = await self.create_nitro_embed(interaction)
+                # Add nitro selection buttons
+                nitro_basic_btn = discord.ui.Button(
+                    label="Nitro Basic", 
+                    style=discord.ButtonStyle.secondary, 
+                    emoji="💜"
+                )
+                nitro_gaming_btn = discord.ui.Button(
+                    label="Nitro Gaming", 
+                    style=discord.ButtonStyle.primary, 
+                    emoji="🎮"
+                )
+                nitro_basic_btn.callback = lambda i: self.nitro_callback(i, "Nitro Basic")
+                nitro_gaming_btn.callback = lambda i: self.nitro_callback(i, "Nitro Gaming")
+                
+                self.view.add_item(nitro_basic_btn)
+                self.view.add_item(nitro_gaming_btn)
+                
             elif selected_product == "حسابات":
-                embed, view = await self.create_accounts_selection(interaction)
+                embed = await self.create_accounts_embed(interaction)
+                accounts_button = discord.ui.Button(
+                    label="تم تحديد نوع الحساب", 
+                    style=discord.ButtonStyle.primary, 
+                    emoji="💻"
+                )
+                accounts_button.callback = self.accounts_done_callback
+                self.view.add_item(accounts_button)
+                
             elif selected_product == "أخرى":
-                embed, view = await self.create_other_selection(interaction)
+                embed = await self.create_other_embed(interaction)
+                other_button = discord.ui.Button(
+                    label="تم توضيح التفاصيل", 
+                    style=discord.ButtonStyle.primary, 
+                    emoji="📦"
+                )
+                other_button.callback = self.other_done_callback
+                self.view.add_item(other_button)
             
-            # Update the same message with new content
-            await interaction.response.edit_message(embed=embed, view=view)
+            # Update with the same view but new embed
+            await interaction.response.edit_message(embed=embed, view=self.view)
                 
         except Exception as e:
             logging.error(f"خطأ في اختيار المنتج: {e}")
             await interaction.response.send_message(
                 "❌ حدث خطأ أثناء معالجة اختيارك.",
                 ephemeral=True
+            )
+    
+    async def create_design_embed(self, interaction: discord.Interaction):
+        """Create design product selection embed"""
+        embed = discord.Embed(
+            title=f"{Emojis.DESIGN} لقد اخترت قسم التصاميم",
+            description="لإكمال طلبك، يرجى تزويدنا بالآتي:",
+            color=discord.Color.purple()
+        )
+        
+        embed.add_field(
+            name="📋 المطلوب",
+            value="""
+            1. **صورة الأفاتار** التي تريد استخدامها في التصميم
+            2. **الاسم أو النص** الذي تريد إضافته  
+            3. **الألوان المفضلة** (اختياري)
+            4. **نوع التصميم** (لوقو، بانر، أفاتار)
+            """,
+            inline=False
+        )
+        
+        return embed
+    
+    async def create_nitro_embed(self, interaction: discord.Interaction):
+        """Create nitro selection embed"""
+        embed = discord.Embed(
+            title="💎 اختر نوع ومدة اشتراك النيترو",
+            color=discord.Color.purple()
+        )
+        return embed
+    
+    async def create_accounts_embed(self, interaction: discord.Interaction):
+        """Create accounts selection embed"""
+        embed = discord.Embed(
+            title="💻 لقد اخترت قسم الحسابات",
+            description="الرجاء كتابة نوع الحساب المطلوب والسعر المتفق عليه مع البائع.",
+            color=discord.Color.green()
+        )
+        
+        embed.add_field(
+            name="📋 أمثلة على الحسابات المتوفرة",
+            value="• Netflix\n• Spotify\n• Disney+\n• Adobe Creative Suite\n• وأكثر...",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="💡 ملاحظة",
+            value="يرجى ذكر نوع الحساب والسعر المتفق عليه في رسالتك القادمة.",
+            inline=False
+        )
+        
+        return embed
+    
+    async def create_other_embed(self, interaction: discord.Interaction):
+        """Create other products embed"""
+        embed = discord.Embed(
+            title="📦 منتجات أخرى",
+            description="يرجى وصف المنتج أو الخدمة التي تريدها بالتفصيل.",
+            color=discord.Color.orange()
+        )
+        
+        embed.add_field(
+            name="💡 يرجى تضمين",
+            value="• وصف المنتج أو الخدمة\n• السعر المتوقع أو المتفق عليه\n• أي تفاصيل إضافية مهمة",
+            inline=False
+        )
+        
+        return embed
+    
+    async def design_done_callback(self, interaction: discord.Interaction):
+        """Handle design completion"""
+        embed = discord.Embed(
+            title="✅ تم استلام طلب التصميم",
+            description="شكراً لك! سيقوم فريق العمل بمراجعة طلبك وتحديد السعر قريباً.",
+            color=discord.Color.green()
+        )
+        
+        query = '''UPDATE tickets SET product_name = ?, product_details = ? WHERE channel_id = ?'''
+        await interaction.client.db.execute_query(
+            query, ("تصميم", "في انتظار مراجعة فريق العمل", interaction.channel.id)
+        )
+        
+        new_view = ProductSelectionView()
+        await interaction.response.edit_message(embed=embed, view=new_view)
+    
+    async def accounts_done_callback(self, interaction: discord.Interaction):
+        """Handle accounts completion"""
+        embed = discord.Embed(
+            title="✅ تم استلام طلب الحساب",
+            description="شكراً لك! سيقوم فريق العمل بمراجعة طلبك وتحديد توفر الحساب قريباً.",
+            color=discord.Color.green()
+        )
+        
+        query = '''UPDATE tickets SET product_name = ?, product_details = ? WHERE channel_id = ?'''
+        await interaction.client.db.execute_query(
+            query, ("حسابات", "في انتظار مراجعة فريق العمل", interaction.channel.id)
+        )
+        
+        new_view = ProductSelectionView()
+        await interaction.response.edit_message(embed=embed, view=new_view)
+    
+    async def other_done_callback(self, interaction: discord.Interaction):
+        """Handle other products completion"""
+        embed = discord.Embed(
+            title="✅ تم استلام طلب المنتج",
+            description="شكراً لك! سيقوم فريق العمل بمراجعة طلبك وتحديد السعر والتوفر قريباً.",
+            color=discord.Color.green()
+        )
+        
+        query = '''UPDATE tickets SET product_name = ?, product_details = ? WHERE channel_id = ?'''
+        await interaction.client.db.execute_query(
+            query, ("منتجات أخرى", "في انتظار مراجعة فريق العمل", interaction.channel.id)
+        )
+        
+        new_view = ProductSelectionView()
+        await interaction.response.edit_message(embed=embed, view=new_view)
+    
+    async def nitro_callback(self, interaction: discord.Interaction, nitro_type: str):
+        """Handle nitro type selection"""
+        # Create duration selection embed
+        embed = discord.Embed(
+            title=f"💎 {nitro_type}",
+            description="اختر مدة الاشتراك:",
+            color=discord.Color.purple()
+        )
+        
+        # Create new view with duration buttons and keep product selection
+        view = ProductSelectionView()
+        
+        monthly_btn = discord.ui.Button(label="شهري", style=discord.ButtonStyle.secondary, emoji="📅")
+        yearly_btn = discord.ui.Button(label="سنوي", style=discord.ButtonStyle.primary, emoji="📆")
+        
+        monthly_btn.callback = lambda i: self.nitro_duration_callback(i, nitro_type, "شهري")
+        yearly_btn.callback = lambda i: self.nitro_duration_callback(i, nitro_type, "سنوي")
+        
+        view.add_item(monthly_btn)
+        view.add_item(yearly_btn)
+        
+        await interaction.response.edit_message(embed=embed, view=view)
+    
+    async def nitro_duration_callback(self, interaction: discord.Interaction, nitro_type: str, duration: str):
+        """Handle nitro duration selection"""
+        product_name = f"{nitro_type} - {duration}"
+        
+        # Show payment selection embed
+        embed = discord.Embed(
+            title="✅ تم اختيار النيترو",
+            description=f"لقد اخترت: **{product_name}**\n\nاختر طريقة الدفع:",
+            color=discord.Color.green()
+        )
+        
+        # Update ticket
+        query = '''UPDATE tickets SET product_name = ?, product_details = ? WHERE channel_id = ?'''
+        await interaction.client.db.execute_query(
+            query, (product_name, f"نوع: {nitro_type}, المدة: {duration}", interaction.channel.id)
+        )
+        
+        # Create view with payment options and product selection
+        view = ProductSelectionView()
+        
+        credit_btn = discord.ui.Button(label="Credit", style=discord.ButtonStyle.primary, emoji="💳")
+        paypal_btn = discord.ui.Button(label="PayPal", style=discord.ButtonStyle.secondary, emoji="🏦")
+        bank_btn = discord.ui.Button(label="Bank Transfer", style=discord.ButtonStyle.secondary, emoji="🏧")
+        
+        credit_btn.callback = lambda i: self.payment_callback(i, "Credit", product_name, 10.0)
+        paypal_btn.callback = lambda i: self.payment_callback(i, "PayPal", product_name, 10.0)
+        bank_btn.callback = lambda i: self.payment_callback(i, "Bank Transfer", product_name, 10.0)
+        
+        view.add_item(credit_btn)
+        view.add_item(paypal_btn)
+        view.add_item(bank_btn)
+        
+        await interaction.response.edit_message(embed=embed, view=view)
+    
+    async def payment_callback(self, interaction: discord.Interaction, payment_method: str, product_name: str, price: float):
+        """Handle payment method selection"""
+        embed = discord.Embed(
+            title="💰 طريقة الدفع المختارة",
+            description=f"المنتج: **{product_name}**\nطريقة الدفع: **{payment_method}**\nالسعر: **${price:.2f}**",
+            color=discord.Color.blue()
+        )
+        
+        embed.add_field(
+            name="📋 الخطوات التالية",
+            value="يرجى إرسال إثبات الدفع كصورة في الدردشة، وسيقوم فريق العمل بمراجعته.",
+            inline=False
+        )
+        
+        # Update ticket with payment method
+        query = '''UPDATE tickets SET payment_method = ?, price = ? WHERE channel_id = ?'''
+        await interaction.client.db.execute_query(
+            query, (payment_method, price, interaction.channel.id)
+        )
+        
+        # Keep product selection available
+        view = ProductSelectionView()
+        proof_btn = discord.ui.Button(label="تم إرسال إثبات الدفع", style=discord.ButtonStyle.success, emoji="✅")
+        proof_btn.callback = lambda i: self.proof_callback(i, product_name, price, payment_method)
+        view.add_item(proof_btn)
+        
+        await interaction.response.edit_message(embed=embed, view=view)
+    
+    async def proof_callback(self, interaction: discord.Interaction, product_name: str, price: float, payment_method: str):
+        """Handle payment proof confirmation"""
+        staff_role_id = interaction.client.config.get('staff_role_id')
+        staff_role = interaction.guild.get_role(staff_role_id) if staff_role_id else None
+        
+        embed = discord.Embed(
+            title="✅ تم استلام إثبات الدفع",
+            description="شكراً لك! تم إبلاغ فريق العمل وسيتم مراجعة إثبات الدفع قريباً.",
+            color=discord.Color.green()
+        )
+        
+        if staff_role:
+            embed.add_field(
+                name="👥 فريق العمل",
+                value=f"{staff_role.mention} يرجى مراجعة إثبات الدفع أعلاه.",
+                inline=False
+            )
+        
+        embed.add_field(
+            name="📋 تفاصيل الطلب",
+            value=f"**المنتج:** {product_name}\n**السعر:** ${price:.2f}\n**طريقة الدفع:** {payment_method}",
+            inline=False
+        )
+        
+        # Keep product selection for future orders
+        view = ProductSelectionView()
+        await interaction.response.edit_message(embed=embed, view=view)
+        
+        # Mention staff in a separate message
+        if staff_role:
+            await interaction.followup.send(
+                f"{staff_role.mention} **تنبيه:** تم رفع إثبات دفع جديد في هذه التذكرة، يرجى المراجعة."
             )
     
     async def create_design_selection(self, interaction: discord.Interaction):
