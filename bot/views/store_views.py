@@ -226,6 +226,21 @@ class ProductDropdown(discord.ui.Select):
                 ephemeral=True
             )
     
+    async def update_ticket_product(self, interaction: discord.Interaction, product_name: str, details: str):
+        """Update ticket with product information"""
+        try:
+            query = '''
+                UPDATE tickets 
+                SET product_name = ?, product_details = ?
+                WHERE channel_id = ?
+            '''
+            await interaction.client.db.execute_query(
+                query, 
+                (product_name, details, interaction.channel.id)
+            )
+        except Exception as e:
+            logging.error(f"خطأ في تحديث معلومات التذكرة: {e}")
+    
     async def handle_credit_selection_ephemeral(self, interaction: discord.Interaction):
         """Handle credit product selection with ephemeral message"""
         embed = discord.Embed(
@@ -441,21 +456,6 @@ class OtherCategoryView(discord.ui.View):
         await self.update_ticket_product(interaction, "عرض موجود في سيرفر", "في انتظار تحديد العرض المطلوب")
         view = GenericProductView("عرض موجود في سيرفر")
         await interaction.response.edit_message(embed=embed, view=view)
-    
-    async def update_ticket_product(self, interaction: discord.Interaction, product_name: str, details: str):
-        """Update ticket with product information"""
-        try:
-            query = '''
-                UPDATE tickets 
-                SET product_name = ?, product_details = ?
-                WHERE channel_id = ?
-            '''
-            await interaction.client.db.execute_query(
-                query, 
-                (product_name, details, interaction.channel.id)
-            )
-        except Exception as e:
-            logging.error(f"خطأ في تحديث معلومات التذكرة: {e}")
     
     async def update_ticket_product(self, interaction: discord.Interaction, product_name: str, details: str):
         """Update ticket with product information"""
