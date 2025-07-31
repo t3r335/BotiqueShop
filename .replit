@@ -4,7 +4,7 @@ modules = ["python-3.11", "postgresql-16"]
 channel = "stable-25_05"
 
 [workflows]
-runButton = "Project"
+runButton = "Start Discord Bot"
 
 [[workflows.workflow]]
 name = "Project"
@@ -22,3 +22,12 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "pip install discord.py aiosqlite && python main.py"
+
+[[workflows.workflow]]
+name = "Start Discord Bot"
+author = 45813695
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python main.py"
