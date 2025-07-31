@@ -3,6 +3,7 @@ from discord.ext import commands
 import asyncio
 import logging
 import aiosqlite
+import datetime
 from bot.utils.permissions import require_role, require_ticket_channel
 from bot.utils.probot_tax import ProBotTax
 from bot.views.payment_confirmation import PaymentConfirmationView, PaymentInvoiceView
@@ -79,6 +80,12 @@ class PrefixCommands(commands.Cog):
             
             await ctx.send(embed=thank_embed)
             
+            # Generate and send invoice privately to customer
+            await self.send_private_invoice(ctx, member, ticket_data, original_price)
+            
+            # Send log to logging channel
+            await self.send_sale_log(ctx, member, ticket_data, original_price, commission_amount, net_amount, points_awarded)
+            
             # Create sale record with commission
             sale_data = {
                 'customer_id': ticket_data['customer_id'],
@@ -127,6 +134,168 @@ class PrefixCommands(commands.Cog):
         except Exception as e:
             logging.error(f"خطأ في أمر dn: {e}")
             await ctx.send("❌ حدث خطأ أثناء تسليم المنتج.")
+    
+    async def send_private_invoice(self, ctx, member: discord.Member, ticket_data: dict, price: float):
+        """Send private invoice to customer"""
+        try:
+            import random, datetime
+            current_year = datetime.datetime.now().year
+            serial_number = f"INV-{current_year}-{random.randint(1000, 9999):04d}"
+            
+            # Create invoice embed
+            invoice_embed = discord.Embed(
+                title="📊 عملية بيع جديدة ناجحة!",
+                color=discord.Color.green()
+            )
+            
+            invoice_embed.add_field(
+                name="رقم الفاتورة (Serial):",
+                value=f"`{serial_number}#`",
+                inline=False
+            )
+            
+            product_name = ticket_data.get('product_name', 'غير محدد')
+            
+            # Determine product display name
+            if 'تصميم' in product_name.lower() or 'design' in product_name.lower():
+                product_display = f"تصميم {product_name}"
+            elif 'نيترو' in product_name.lower() or 'nitro' in product_name.lower():
+                product_display = f"اشتراك {product_name}"
+            else:
+                product_display = product_name
+            
+            invoice_embed.add_field(
+                name="المنتج:",
+                value=product_display,
+                inline=False
+            )
+            
+            invoice_embed.add_field(
+                name="السعر:",
+                value=f"${price}",
+                inline=True
+            )
+            
+            invoice_embed.add_field(
+                name="المشتري:",
+                value=f"@{member.display_name}\nID: {member.id}",
+                inline=False
+            )
+            
+            invoice_embed.add_field(
+                name="البائع (عضو الفريق):",
+                value=f"@{ctx.author.display_name}",
+                inline=False
+            )
+            
+            # Add ticket link
+            guild_id = ctx.guild.id
+            channel_id = ctx.channel.id
+            ticket_link = f"https://discord.com/channels/{guild_id}/{channel_id}"
+            
+            invoice_embed.add_field(
+                name="رابط التذكرة:",
+                value=ticket_link,
+                inline=False
+            )
+            
+            invoice_embed.timestamp = datetime.datetime.now()
+            invoice_embed.set_footer(text="شكراً لاختيارك خدماتنا!")
+            
+            # Try to send privately
+            try:
+                await member.send(embed=invoice_embed)
+                await ctx.send(f"📋 تم إرسال الفاتورة إلى {member.mention} خاصاً.", delete_after=10)
+            except discord.Forbidden:
+                await ctx.send(f"📋 فاتورة العميل {member.mention}:", embed=invoice_embed, delete_after=60)
+                await ctx.send("ℹ️ الفاتورة ستختفي خلال دقيقة للخصوصية.", delete_after=10)
+                
+        except Exception as e:
+            logging.error(f"خطأ في إرسال الفاتورة الخاصة: {e}")
+    
+    async def send_sale_log(self, ctx, member: discord.Member, ticket_data: dict, price: float, commission: float, net: float, points: int):
+        """Send sale log to logging channel"""
+        try:
+            # Get logging channel from config (try multiple possible keys)
+            log_channel_id = (self.bot.config.get('sales_logs_channel_id') or 
+                            self.bot.config.get('sales_log_channel_id') or
+                            self.bot.config.get('ticket_logs_channel_id'))
+            if not log_channel_id:
+                return  # No logging channel configured
+            
+            log_channel = ctx.guild.get_channel(log_channel_id)
+            if not log_channel:
+                return  # Channel not found
+            
+            # Create log embed
+            log_embed = discord.Embed(
+                title="💰 عملية بيع جديدة",
+                color=discord.Color.gold(),
+                timestamp=datetime.datetime.now()
+            )
+            
+            log_embed.add_field(
+                name="العميل",
+                value=f"{member.mention} ({member.display_name})\nID: `{member.id}`",
+                inline=True
+            )
+            
+            log_embed.add_field(
+                name="الموظف",
+                value=f"{ctx.author.mention} ({ctx.author.display_name})\nID: `{ctx.author.id}`",
+                inline=True
+            )
+            
+            log_embed.add_field(
+                name="التذكرة",
+                value=f"[{ctx.channel.name}]({f'https://discord.com/channels/{ctx.guild.id}/{ctx.channel.id}'})",
+                inline=True
+            )
+            
+            product_name = ticket_data.get('product_name', 'غير محدد')
+            log_embed.add_field(
+                name="المنتج",
+                value=product_name,
+                inline=True
+            )
+            
+            log_embed.add_field(
+                name="السعر الإجمالي",
+                value=f"${price:.2f}",
+                inline=True
+            )
+            
+            log_embed.add_field(
+                name="العمولة ({:.1f}%)".format(self.bot.config.get('commission_percentage', 10.0)),
+                value=f"${commission:.2f}",
+                inline=True
+            )
+            
+            log_embed.add_field(
+                name="صافي الربح",
+                value=f"${net:.2f}",
+                inline=True
+            )
+            
+            log_embed.add_field(
+                name="النقاط الممنوحة",
+                value=f"{points} نقطة",
+                inline=True
+            )
+            
+            payment_method = ticket_data.get('payment_method', 'غير محدد')
+            log_embed.add_field(
+                name="طريقة الدفع",
+                value=payment_method,
+                inline=True
+            )
+            
+            log_embed.set_footer(text="نظام تسجيل المبيعات")
+            
+            await log_channel.send(embed=log_embed)
+            
+        except Exception as e:
+            logging.error(f"خطأ في إرسال لوق المبيعات: {e}")
     
     @commands.command(name="confirm-payment", aliases=["cp"])
     @require_role("staff")
