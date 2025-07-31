@@ -10,7 +10,7 @@ class StoreView(discord.ui.View):
         super().__init__(timeout=None)
         self.add_item(StoreDropdown())
 
-    @discord.ui.button(label="إنشاء تذكرة دعم", style=discord.ButtonStyle.success, emoji="🎫")
+    @discord.ui.button(label="إنشاء تذكرة دعم", style=discord.ButtonStyle.success, emoji="🎫", custom_id="store_create_ticket")
     async def create_ticket(self, interaction: discord.Interaction, button: discord.ui.Button):
         """Create a support ticket"""
         try:
@@ -105,7 +105,7 @@ class StoreDropdown(discord.ui.Select):
             )
         ]
         
-        super().__init__(placeholder="اختر من القائمة للمزيد من المعلومات...", options=options)
+        super().__init__(placeholder="اختر من القائمة للمزيد من المعلومات...", options=options, custom_id="store_dropdown")
     
     async def callback(self, interaction: discord.Interaction):
         """Handle dropdown selection"""
@@ -159,7 +159,7 @@ class ProductSelectionView(discord.ui.View):
     """Product selection view for tickets"""
     
     def __init__(self):
-        super().__init__(timeout=600)
+        super().__init__(timeout=None)
         self.add_item(ProductDropdown())
 
 
@@ -200,7 +200,7 @@ class ProductDropdown(discord.ui.Select):
             )
         ]
         
-        super().__init__(placeholder="اختر نوع المنتج...", options=options)
+        super().__init__(placeholder="اختر نوع المنتج...", options=options, custom_id="product_dropdown")
     
     async def callback(self, interaction: discord.Interaction):
         """Handle product selection"""
@@ -344,10 +344,10 @@ class GenericProductView(discord.ui.View):
     """Generic view for new product categories"""
     
     def __init__(self, product_type: str):
-        super().__init__(timeout=600)
+        super().__init__(timeout=None)
         self.product_type = product_type
     
-    @discord.ui.button(label="تم تحديد المنتج", style=discord.ButtonStyle.success, emoji="✅")
+    @discord.ui.button(label="تم تحديد المنتج", style=discord.ButtonStyle.success, emoji="✅", custom_id="product_confirmed")
     async def product_confirmed(self, interaction: discord.Interaction, button: discord.ui.Button):
         """Confirm product selection and notify staff"""
         try:
