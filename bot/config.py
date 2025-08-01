@@ -15,6 +15,7 @@ class Config:
             "ticket_logs_channel_id": None,
             "sales_logs_channel_id": None,
             "feedback_channel_id": None,
+            "admin_log_channel_id": None,
             "staff_role_id": None,
             "admin_role_id": None,
             "shop_channel_id": None,

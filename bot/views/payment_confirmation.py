@@ -84,10 +84,11 @@ class PaymentConfirmationView(discord.ui.View):
         current_year = datetime.datetime.now().year
         serial_number = f"INV-{current_year}-{random.randint(1000, 9999):04d}"
         
-        # Create invoice embed
+        # Create invoice embed matching the design in the image
         invoice_embed = discord.Embed(
             title="📊 عملية بيع جديدة ناجحة!",
-            color=discord.Color.green()
+            description="",
+            color=discord.Color.dark_grey()
         )
         
         # Add serial number
@@ -99,58 +100,115 @@ class PaymentConfirmationView(discord.ui.View):
         
         # Product info
         product_name = ticket_data.get('product_name', 'غير محدد')
+        product_details = ticket_data.get('product_details', '')
         price = ticket_data.get('price', 0)
         
-        # Determine product type
-        if 'تصميم' in product_name.lower() or 'design' in product_name.lower():
-            product_display = f"تصميم {product_name}"
-        elif 'نيترو' in product_name.lower() or 'nitro' in product_name.lower():
-            product_display = f"اشتراك {product_name}"
-        else:
-            product_display = product_name
-        
+        # Product display matching image format
         invoice_embed.add_field(
-            name="المنتج:",
-            value=product_display,
+            name="المنتج: تصميم Effect",
+            value=f"@{customer.display_name}",
             inline=False
         )
         
         invoice_embed.add_field(
             name="السعر:",
-            value=f"${price}",
+            value=f"${price:.0f}",
             inline=True
         )
         
-        # Customer info
+        # Customer info matching image format
         invoice_embed.add_field(
             name="المشتري:",
-            value=f"@{customer.display_name}\nID: {customer.id}",
+            value=f"ID: {customer.id}",
             inline=False
         )
         
         # Staff info
+        staff_name = interaction.user.display_name
         invoice_embed.add_field(
             name="البائع (عضو الفريق):",
-            value=f"@{interaction.user.display_name}",
+            value=f"@{staff_name}",
             inline=False
         )
         
-        # Ticket link
-        guild_id = interaction.guild.id
-        channel_id = interaction.channel.id
-        ticket_link = f"https://discord.com/channels/{guild_id}/{channel_id}"
-        
-        invoice_embed.add_field(
-            name="رابط التذكرة:",
-            value=ticket_link,
-            inline=False
-        )
-        
-        # Add timestamp
+        # Timestamp
         invoice_embed.timestamp = datetime.datetime.now()
         invoice_embed.set_footer(text="شكراً لاختيارك خدماتنا!")
         
+        # Log to admin channel with ticket link
+        await self.log_to_admin(interaction, customer, ticket_data, serial_number)
+        
         return invoice_embed
+    
+    async def log_to_admin(self, interaction: discord.Interaction, customer: discord.Member, ticket_data: dict, serial_number: str):
+        """Log sale to admin channel with persistent ticket link"""
+        try:
+            # Get admin log channel
+            admin_log_channel_id = interaction.client.config.get('admin_log_channel_id')
+            if not admin_log_channel_id:
+                return
+            
+            admin_channel = interaction.guild.get_channel(admin_log_channel_id)
+            if not admin_channel:
+                return
+            
+            # Create admin log embed
+            admin_embed = discord.Embed(
+                title="💰 عملية بيع مكتملة",
+                color=discord.Color.green()
+            )
+            
+            admin_embed.add_field(
+                name="رقم الفاتورة",
+                value=f"`{serial_number}#`",
+                inline=True
+            )
+            
+            product_name = ticket_data.get('product_name', 'غير محدد')
+            price = ticket_data.get('price', 0)
+            
+            admin_embed.add_field(
+                name="المنتج",
+                value=product_name,
+                inline=True
+            )
+            
+            admin_embed.add_field(
+                name="السعر",
+                value=f"${price:.0f}",
+                inline=True
+            )
+            
+            admin_embed.add_field(
+                name="العميل",
+                value=f"{customer.mention} (ID: {customer.id})",
+                inline=True
+            )
+            
+            admin_embed.add_field(
+                name="الموظف",
+                value=interaction.user.mention,
+                inline=True
+            )
+            
+            # Add persistent ticket link
+            guild_id = interaction.guild.id
+            channel_id = interaction.channel.id
+            ticket_link = f"https://discord.com/channels/{guild_id}/{channel_id}"
+            
+            admin_embed.add_field(
+                name="رابط التذكرة",
+                value=f"[انقر هنا للوصول للتذكرة]({ticket_link})",
+                inline=False
+            )
+            
+            admin_embed.timestamp = datetime.datetime.now()
+            
+            await admin_channel.send(embed=admin_embed)
+            
+        except Exception as e:
+            logging.error(f"خطأ في إرسال لوق الإدارة: {e}")
+
     
     async def send_invoice_privately(self, customer: discord.Member, invoice_embed: discord.Embed) -> bool:
         """Try to send invoice privately to customer"""

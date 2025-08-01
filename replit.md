@@ -4,7 +4,7 @@
 
 This is a comprehensive Discord store bot designed to manage an online store directly through Discord channels. The bot provides a complete e-commerce solution with interactive ticket-based customer service, automated product management, multiple payment processing options, points/loyalty system, and comprehensive sales tracking. Built with Discord.py framework and SQLite for data persistence, supporting both modern slash commands and traditional prefix commands for different user interactions.
 
-## Current Status (Updated July 31, 2025)
+## Current Status (Updated August 1, 2025)
 
 ✅ **COMPLETED FEATURES:**
 - Complete bot architecture with modular design
@@ -33,8 +33,12 @@ This is a comprehensive Discord store bot designed to manage an online store dir
 - **NEW: Payment confirmation system with ProBot-style invoices**
 - **NEW: Ephemeral (private) product selection responses for customer privacy**
 - **NEW: Discord Server Boosts system with flexible options (7/14 boosts, 1/3 months)**
+- **NEW: Updated Nitro system to match Boosts flow (نيترو بيسك/قيمنق + شهر/سنة)**
+- **NEW: Simplified Visa system with direct buttons (تفعيل داخل حساب/تفعيل لوحدك)**
+- **NEW: Enhanced invoice system with admin logging and persistent ticket links**
+- **NEW: Private invoice messages without ticket links (links only in admin logs)**
 
-✅ **RUNNING AND OPERATIONAL (Last Updated: July 31, 2025):**
+✅ **RUNNING AND OPERATIONAL (Last Updated: August 1, 2025):**
 - ✅ Bot successfully connected to Discord Gateway and fully operational
 - ✅ Discord Token integrated and working (Bot ID: 1297531770773700608)
 - ✅ Database initialized and ready for transactions
