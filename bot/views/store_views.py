@@ -284,6 +284,56 @@ class ProductDropdown(discord.ui.Select):
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
 
+    async def handle_nitro_new_selection_ephemeral(self, interaction: discord.Interaction):
+        """Handle new nitro products selection"""
+        embed = discord.Embed(
+            title="💎 نيتروهات",
+            description="اختر نوع اشتراك النيترو:",
+            color=discord.Color.purple()
+        )
+        
+        embed.add_field(
+            name="📋 الأنواع المتوفرة",
+            value="• Nitro Classic - شهري\n• Nitro Classic - سنوي\n• Nitro Plus - شهري\n• Nitro Plus - سنوي",
+            inline=False
+        )
+        
+        view = GenericProductView("نيتروهات")
+        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+
+    async def handle_visa_selection_ephemeral(self, interaction: discord.Interaction):
+        """Handle visa/payment cards selection"""
+        embed = discord.Embed(
+            title="💰 فيزا وخدمات الدفع",
+            description="اختر نوع البطاقة أو الخدمة المطلوبة:",
+            color=discord.Color.green()
+        )
+        
+        embed.add_field(
+            name="📋 الأنواع المتوفرة",
+            value="• Virtual Visa Card\n• Prepaid Card\n• PayPal Balance\n• Apple Pay Card",
+            inline=False
+        )
+        
+        view = GenericProductView("فيزا")
+        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+
+    async def handle_posts_selection_ephemeral(self, interaction: discord.Interaction):
+        """Handle social media posts selection"""
+        embed = discord.Embed(
+            title="📢 بوستات وسائل التواصل",
+            description="اختر نوع المنشورات المطلوبة:",
+            color=discord.Color.orange()
+        )
+        
+        embed.add_field(
+            name="📋 الأنواع المتوفرة",
+            value="• Instagram Posts\n• Facebook Posts\n• Twitter Posts\n• LinkedIn Posts",
+            inline=False
+        )
+        
+        view = GenericProductView("بوستات")
+        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
     async def handle_other_selection_ephemeral(self, interaction: discord.Interaction):
         """Handle other products selection with ephemeral message"""
@@ -1049,91 +1099,7 @@ class CustomProductConfirmView(discord.ui.View):
                 ephemeral=True
             )
 
-    # New product handlers for the additional categories
-    async def handle_credit_selection_ephemeral(self, interaction: discord.Interaction):
-        """Handle credit products selection"""
-        embed = discord.Embed(
-            title="💳 كردت الألعاب والمنصات",
-            description="اختر نوع الكردت المطلوب:",
-            color=discord.Color.blue()
-        )
-        
-        embed.add_field(
-            name="📋 الأنواع المتوفرة",
-            value="• Steam Credit\n• PlayStation Credit\n• Xbox Credit\n• Nintendo eShop Credit",
-            inline=False
-        )
-        
-        view = GenericProductView("كردت")
-        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
 
-    async def handle_effects_selection_ephemeral(self, interaction: discord.Interaction):
-        """Handle effects/accounts selection"""
-        embed = discord.Embed(
-            title="🎨 أكانت وتأثيرات",
-            description="اختر نوع التأثيرات أو الموارد المطلوبة:",
-            color=discord.Color.purple()
-        )
-        
-        embed.add_field(
-            name="📋 الأنواع المتوفرة",
-            value="• Photoshop Actions\n• Design Templates\n• Stock Photos\n• Video Effects",
-            inline=False
-        )
-        
-        view = GenericProductView("أكانت")
-        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
-
-    async def handle_nitro_new_selection_ephemeral(self, interaction: discord.Interaction):
-        """Handle new nitro products selection"""
-        embed = discord.Embed(
-            title="💎 نيتروهات",
-            description="اختر نوع اشتراك النيترو:",
-            color=discord.Color.purple()
-        )
-        
-        embed.add_field(
-            name="📋 الأنواع المتوفرة",
-            value="• Nitro Classic - شهري\n• Nitro Classic - سنوي\n• Nitro Plus - شهري\n• Nitro Plus - سنوي",
-            inline=False
-        )
-        
-        view = GenericProductView("نيتروهات")
-        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
-
-    async def handle_visa_selection_ephemeral(self, interaction: discord.Interaction):
-        """Handle visa/payment cards selection"""
-        embed = discord.Embed(
-            title="💰 فيزا وخدمات الدفع",
-            description="اختر نوع البطاقة أو الخدمة المطلوبة:",
-            color=discord.Color.green()
-        )
-        
-        embed.add_field(
-            name="📋 الأنواع المتوفرة",
-            value="• Virtual Visa Card\n• Prepaid Card\n• PayPal Balance\n• Apple Pay Card",
-            inline=False
-        )
-        
-        view = GenericProductView("فيزا")
-        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
-
-    async def handle_posts_selection_ephemeral(self, interaction: discord.Interaction):
-        """Handle social media posts selection"""
-        embed = discord.Embed(
-            title="📢 بوستات وسائل التواصل",
-            description="اختر نوع المنشورات المطلوبة:",
-            color=discord.Color.orange()
-        )
-        
-        embed.add_field(
-            name="📋 الأنواع المتوفرة",
-            value="• Instagram Posts\n• Facebook Posts\n• Twitter Posts\n• LinkedIn Posts",
-            inline=False
-        )
-        
-        view = GenericProductView("بوستات")
-        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
 
     async def handle_currency_selection_ephemeral(self, interaction: discord.Interaction):
         """Handle currency exchange selection"""
