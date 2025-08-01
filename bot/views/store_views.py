@@ -265,6 +265,14 @@ class ProductDropdown(discord.ui.Select):
             color=discord.Color.green()
         )
         
+        # إضافة صورة القسم
+        file_path = "bot/assets/category_images/features.jpg"
+        try:
+            file = discord.File(file_path, filename="features.jpg")
+            embed.set_image(url="attachment://features.jpg")
+        except:
+            file = None
+        
         embed.add_field(
             name="📋 أمثلة على الافكتات المتوفرة",
             value="• Photoshop Actions\n• Design Templates\n• Stock Photos\n• Video Effects\n• وأكثر...",
@@ -281,7 +289,10 @@ class ProductDropdown(discord.ui.Select):
         await self.update_ticket_product(interaction, "افكتات", "في انتظار تحديد نوع الافكت والسعر")
         
         view = EffectsDetailsView()
-        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+        if file:
+            await interaction.response.send_message(embed=embed, view=view, file=file, ephemeral=True)
+        else:
+            await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
 
     async def handle_nitro_new_selection_ephemeral(self, interaction: discord.Interaction):
@@ -292,8 +303,19 @@ class ProductDropdown(discord.ui.Select):
             color=discord.Color.purple()
         )
         
+        # إضافة صورة القسم
+        file_path = "bot/assets/category_images/nitro.jpg"
+        try:
+            file = discord.File(file_path, filename="nitro.jpg")
+            embed.set_image(url="attachment://nitro.jpg")
+        except:
+            file = None
+        
         view = NitroSelectionView()
-        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+        if file:
+            await interaction.response.send_message(embed=embed, view=view, file=file, ephemeral=True)
+        else:
+            await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
 
     async def handle_visa_selection_ephemeral(self, interaction: discord.Interaction):
         """Handle visa/payment cards selection"""
@@ -303,8 +325,19 @@ class ProductDropdown(discord.ui.Select):
             color=discord.Color.green()
         )
         
+        # إضافة صورة القسم
+        file_path = "bot/assets/category_images/visa.jpg"
+        try:
+            file = discord.File(file_path, filename="visa.jpg")
+            embed.set_image(url="attachment://visa.jpg")
+        except:
+            file = None
+        
         view = VisaSelectionView()
-        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+        if file:
+            await interaction.response.send_message(embed=embed, view=view, file=file, ephemeral=True)
+        else:
+            await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
 
     async def handle_posts_selection_ephemeral(self, interaction: discord.Interaction):
         """Handle Discord Server Boosts selection"""
@@ -314,8 +347,19 @@ class ProductDropdown(discord.ui.Select):
             color=discord.Color.purple()
         )
         
+        # إضافة صورة القسم
+        file_path = "bot/assets/category_images/boosts.jpg"
+        try:
+            file = discord.File(file_path, filename="boosts.jpg")
+            embed.set_image(url="attachment://boosts.jpg")
+        except:
+            file = None
+        
         view = BoostsSelectionView()
-        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+        if file:
+            await interaction.response.send_message(embed=embed, view=view, file=file, ephemeral=True)
+        else:
+            await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
     async def handle_other_selection_ephemeral(self, interaction: discord.Interaction):
         """Handle other products selection with ephemeral message"""
@@ -324,6 +368,14 @@ class ProductDropdown(discord.ui.Select):
             description="يرجى وصف المنتج أو الخدمة التي تريدها بالتفصيل.",
             color=discord.Color.orange()
         )
+        
+        # إضافة صورة القسم (سنستخدم صورة تحويل العملات للمنتجات الأخرى)
+        file_path = "bot/assets/category_images/currency_transfer.jpg"
+        try:
+            file = discord.File(file_path, filename="currency_transfer.jpg")
+            embed.set_image(url="attachment://currency_transfer.jpg")
+        except:
+            file = None
         
         embed.add_field(
             name="💡 يرجى تضمين",
@@ -334,9 +386,11 @@ class ProductDropdown(discord.ui.Select):
         # Update ticket with product info
         await self.update_ticket_product(interaction, "أخرى", "في انتظار تحديد التفاصيل")
         
-        # Show modal for custom product request
-        modal = CustomProductModal()
-        await interaction.response.send_modal(modal)
+        view = OtherDetailsView()
+        if file:
+            await interaction.response.send_message(embed=embed, view=view, file=file, ephemeral=True)
+        else:
+            await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
     async def design_done_callback(self, interaction: discord.Interaction):
         """Handle design completion"""
