@@ -161,7 +161,7 @@ class ProductDropdown(discord.ui.Select):
     def __init__(self):
         options = [
             discord.SelectOption(
-                label="آكانت",
+                label="افكتات",
                 description="تأثيرات وموارد التصميم",
                 emoji="🏠"
             ),
@@ -207,8 +207,8 @@ class ProductDropdown(discord.ui.Select):
                 return
             
             # Send product-specific information as ephemeral (hidden) message
-            if selected_product == "آكانت":
-                await self.handle_accounts_selection_ephemeral(interaction)
+            if selected_product == "افكتات":
+                await self.handle_effects_selection_ephemeral(interaction)
             elif selected_product == "نيتروهات":
                 await self.handle_nitro_new_selection_ephemeral(interaction)
             elif selected_product == "فيزا":
@@ -257,30 +257,30 @@ class ProductDropdown(discord.ui.Select):
         view = NitroSelectionView()
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
-    async def handle_accounts_selection_ephemeral(self, interaction: discord.Interaction):
-        """Handle accounts product selection with ephemeral message"""
+    async def handle_effects_selection_ephemeral(self, interaction: discord.Interaction):
+        """Handle effects product selection with ephemeral message"""
         embed = discord.Embed(
-            title="🏠 لقد اخترت قسم الآكانت",
-            description="الرجاء كتابة نوع المنتج المطلوب والسعر المتفق عليه مع البائع.",
+            title="🏠 لقد اخترت قسم الافكتات",
+            description="الرجاء كتابة نوع الافكت المطلوب والسعر (مثال: افكت 5 دولار).",
             color=discord.Color.green()
         )
         
         embed.add_field(
-            name="📋 أمثلة على المنتجات المتوفرة",
+            name="📋 أمثلة على الافكتات المتوفرة",
             value="• Photoshop Actions\n• Design Templates\n• Stock Photos\n• Video Effects\n• وأكثر...",
             inline=False
         )
         
         embed.add_field(
-            name="💡 ملاحظة",
-            value="يرجى ذكر نوع المنتج والسعر المتفق عليه في رسالتك القادمة.",
+            name="💡 ملاحظة مهمة",
+            value="يرجى كتابة السعر في رسالتك القادمة لتغيير اسم التذكرة تلقائياً (مثال: Effect-5)",
             inline=False
         )
         
         # Update ticket with product info
-        await self.update_ticket_product(interaction, "آكانت", "في انتظار تحديد نوع الحساب")
+        await self.update_ticket_product(interaction, "افكتات", "في انتظار تحديد نوع الافكت والسعر")
         
-        view = AccountsDetailsView()
+        view = EffectsDetailsView()
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
 
@@ -889,6 +889,34 @@ class PaymentProofView(discord.ui.View):
                 "❌ حدث خطأ أثناء معالجة إثبات الدفع.",
                 ephemeral=True
             )
+
+class EffectsDetailsView(discord.ui.View):
+    """Effects details confirmation view"""
+    
+    def __init__(self):
+        super().__init__(timeout=600)
+    
+    @discord.ui.button(label="تم تحديد نوع الافكت", style=discord.ButtonStyle.primary, emoji="🏠")
+    async def effect_specified(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Confirm effect type is specified"""
+        embed = discord.Embed(
+            title="✅ تم استلام طلب الافكت",
+            description="شكراً لك! سيقوم فريق العمل بمراجعة طلبك وتحديد توفر الافكت قريباً.",
+            color=discord.Color.green()
+        )
+        
+        # Update ticket
+        query = '''
+            UPDATE tickets 
+            SET product_name = ?, product_details = ?
+            WHERE channel_id = ?
+        '''
+        await interaction.client.db.execute_query(
+            query, 
+            ("افكتات", "في انتظار مراجعة فريق العمل", interaction.channel.id)
+        )
+        
+        await interaction.response.edit_message(embed=embed, view=None)
 
 class AccountsDetailsView(discord.ui.View):
     """Accounts details confirmation view"""
