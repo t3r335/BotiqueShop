@@ -321,21 +321,9 @@ class ProductDropdown(discord.ui.Select):
     async def handle_posts_selection_ephemeral(self, interaction: discord.Interaction):
         """Handle Discord Server Boosts selection"""
         embed = discord.Embed(
-            title="🚀 بوستات Discord Server",
-            description="اختر عدد البوستات المطلوبة:",
+            title="🚀 بوستات",
+            description="اختر عدد البوستات:",
             color=discord.Color.purple()
-        )
-        
-        embed.add_field(
-            name="💎 البوستات المتوفرة",
-            value="• **7 بوست** - للحصول على مميزات السيرفر الأساسية\n• **14 بوست** - للحصول على جميع مميزات السيرفر",
-            inline=False
-        )
-        
-        embed.add_field(
-            name="⏱️ خيارات المدة",
-            value="• شهر واحد\n• 3 أشهر (توفير أكبر)",
-            inline=False
         )
         
         view = BoostsSelectionView()
@@ -1238,26 +1226,9 @@ class BoostsSelectionView(discord.ui.View):
         """Show duration selection for the chosen boost count"""
         try:
             embed = discord.Embed(
-                title=f"🚀 {boost_count} - اختر المدة",
-                description=f"لقد اخترت **{boost_count}**، الآن اختر مدة الاشتراك:",
+                title=f"🚀 {boost_count}",
+                description="اختر المدة:",
                 color=discord.Color.purple()
-            )
-            
-            # Get prices from config
-            config = interaction.client.config
-            monthly_price = config.get(f'products.بوستات.subcategories.{boost_count} - شهر واحد.price', 0)
-            three_months_price = config.get(f'products.بوستات.subcategories.{boost_count} - 3 أشهر.price', 0)
-            
-            embed.add_field(
-                name="📅 الخيارات المتوفرة",
-                value=f"• **شهر واحد** - ${monthly_price:.0f}\n• **3 أشهر** - ${three_months_price:.0f} (توفير أكبر)",
-                inline=False
-            )
-            
-            embed.add_field(
-                name="💎 مميزات البوستات",
-                value="• تحسين ترتيب السيرفر\n• مميزات إضافية للأعضاء\n• شارة مميزة للسيرفر\n• جودة صوت أعلى",
-                inline=False
             )
             
             view = BoostDurationView(boost_count)
@@ -1297,27 +1268,9 @@ class BoostDurationView(discord.ui.View):
             price = config.get(f'products.بوستات.subcategories.{full_product_name}.price', 0)
             
             embed = discord.Embed(
-                title="✅ تم اختيار البوستات",
-                description=f"لقد اخترت **{full_product_name}** بسعر **${price:.0f}**",
+                title="✅ بوستات",
+                description=f"**{full_product_name}** - **${price:.0f}**",
                 color=discord.Color.green()
-            )
-            
-            embed.add_field(
-                name="📋 تفاصيل الطلب",
-                value=f"**عدد البوستات:** {self.boost_count}\n**المدة:** {duration}\n**السعر:** ${price:.0f}",
-                inline=False
-            )
-            
-            embed.add_field(
-                name="📝 معلومات مطلوبة",
-                value="يرجى تزويدنا برابط السيرفر الذي تريد إضافة البوستات له في رسالتك القادمة.",
-                inline=False
-            )
-            
-            embed.add_field(
-                name="💳 الخطوة التالية",
-                value="اختر طريقة الدفع المناسبة لك من الأزرار أدناه:",
-                inline=False
             )
             
             # Update ticket with boost info
@@ -1332,7 +1285,7 @@ class BoostDurationView(discord.ui.View):
             )
             
             # Show payment options
-            view = PaymentMethodView("بوستات", price)
+            view = PaymentSelectionView("بوستات", price)
             await interaction.response.edit_message(embed=embed, view=view)
             
         except Exception as e:
