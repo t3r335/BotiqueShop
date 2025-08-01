@@ -1229,7 +1229,7 @@ class BoostsSelectionView(discord.ui.View):
         """Handle 7 boosts selection"""
         await self.show_duration_selection(interaction, "7 بوست")
     
-    @discord.ui.button(label="14 بوست", style=discord.ButtonStyle.primary, emoji="🚀🚀")
+    @discord.ui.button(label="14 بوست", style=discord.ButtonStyle.primary, emoji="💎")
     async def fourteen_boosts(self, interaction: discord.Interaction, button: discord.ui.Button):
         """Handle 14 boosts selection"""
         await self.show_duration_selection(interaction, "14 بوست")
