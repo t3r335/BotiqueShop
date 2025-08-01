@@ -161,29 +161,24 @@ class ProductDropdown(discord.ui.Select):
     def __init__(self):
         options = [
             discord.SelectOption(
-                label="افكتات",
-                description="تأثيرات وموارد التصميم",
-                emoji="📚"
+                label="تصميم",
+                description="لوقو، بانر، أفاتار وأكثر",
+                emoji=Emojis.DESIGN
             ),
             discord.SelectOption(
-                label="نيتروهات",
-                description="Discord Nitro اشتراكات",
-                emoji="💎"
+                label="نيترو",
+                description="اشتراكات Discord Nitro",
+                emoji=Emojis.NITRO
             ),
             discord.SelectOption(
-                label="فيزا",
-                description="خدمات الدفع والبطاقات البنكية",
-                emoji="💰"
-            ),
-            discord.SelectOption(
-                label="بوستات",
-                description="منشورات ومحتوى وسائل التواصل",
-                emoji="📢"
+                label="حسابات",
+                description="حسابات المنصات المختلفة",
+                emoji=Emojis.ACCOUNTS
             ),
             discord.SelectOption(
                 label="أخرى",
-                description="كردت، تحويل عملات، وعروض السيرفر",
-                emoji="📦"
+                description="منتجات أخرى",
+                emoji=Emojis.OTHER
             )
         ]
         
@@ -208,14 +203,12 @@ class ProductDropdown(discord.ui.Select):
                 return
             
             # Send product-specific information as ephemeral (hidden) message
-            if selected_product == "افكتات":
-                await self.handle_accounts_selection_ephemeral(interaction)
-            elif selected_product == "نيتروهات":
+            if selected_product == "تصميم":
+                await self.handle_design_selection_ephemeral(interaction)
+            elif selected_product == "نيترو":
                 await self.handle_nitro_selection_ephemeral(interaction)
-            elif selected_product == "فيزا":
-                await self.handle_visa_selection_ephemeral(interaction)
-            elif selected_product == "بوستات":
-                await self.handle_posts_selection_ephemeral(interaction)
+            elif selected_product == "حسابات":
+                await self.handle_accounts_selection_ephemeral(interaction)
             elif selected_product == "أخرى":
                 await self.handle_other_selection_ephemeral(interaction)
                 
@@ -226,421 +219,37 @@ class ProductDropdown(discord.ui.Select):
                 ephemeral=True
             )
     
-    async def update_ticket_product(self, interaction: discord.Interaction, product_name: str, details: str):
-        """Update ticket with product information"""
-        try:
-            query = '''
-                UPDATE tickets 
-                SET product_name = ?, product_details = ?
-                WHERE channel_id = ?
-            '''
-            await interaction.client.db.execute_query(
-                query, 
-                (product_name, details, interaction.channel.id)
-            )
-        except Exception as e:
-            logging.error(f"خطأ في تحديث معلومات التذكرة: {e}")
-    
-    async def handle_credit_selection_ephemeral(self, interaction: discord.Interaction):
-        """Handle credit product selection with ephemeral message"""
+    async def handle_design_selection_ephemeral(self, interaction: discord.Interaction):
+        """Handle design product selection with ephemeral message"""
         embed = discord.Embed(
-            title="💳 كردت الألعاب والمنصات",
-            description="اختر نوع الكردت المطلوب:",
-            color=discord.Color.blue()
+            title=f"{Emojis.DESIGN} لقد اخترت قسم التصاميم",
+            description="لإكمال طلبك، يرجى تزويدنا بالآتي:",
+            color=discord.Color.purple()
         )
         
         embed.add_field(
-            name="📋 الأنواع المتوفرة",
-            value="• Steam Credit\n• PlayStation Credit\n• Xbox Credit\n• Nintendo eShop Credit\n• وأكثر...",
+            name="📋 المطلوب",
+            value="""
+            1. **صورة الأفاتار** التي تريد استخدامها في التصميم
+            2. **الاسم أو النص** الذي تريد إضافته  
+            3. **الألوان المفضلة** (اختياري)
+            4. **نوع التصميم** (لوقو، بانر، أفاتار)
+            """,
             inline=False
         )
         
-        embed.add_field(
-            name="💡 ملاحظة",
-            value="يرجى ذكر نوع الكردت والمبلغ المطلوب في رسالتك القادمة.",
-            inline=False
-        )
-        
-        await self.update_ticket_product(interaction, "كردت", "في انتظار تحديد نوع الكردت")
-        view = GenericProductView("كردت")
+        view = DesignDetailsView()
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
     async def handle_nitro_selection_ephemeral(self, interaction: discord.Interaction):
         """Handle nitro product selection with ephemeral message"""
         embed = discord.Embed(
-            title="💎 نيتروهات Discord",
-            description="اختر نوع ومدة اشتراك النيترو:",
+            title="💎 اختر نوع ومدة اشتراك النيترو",
             color=discord.Color.purple()
         )
         
-        embed.add_field(
-            name="📋 الأنواع المتوفرة",
-            value="• Discord Nitro Basic\n• Discord Nitro Classic\n• Discord Nitro (كامل)",
-            inline=False
-        )
-        
-        embed.add_field(
-            name="⏰ المدد المتاحة",
-            value="• شهري\n• سنوي",
-            inline=False
-        )
-        
-        await self.update_ticket_product(interaction, "نيتروهات", "في انتظار تحديد نوع النيترو")
-        view = GenericProductView("نيتروهات")
+        view = NitroSelectionView()
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
-    
-    async def handle_visa_selection_ephemeral(self, interaction: discord.Interaction):
-        """Handle visa product selection with ephemeral message"""
-        embed = discord.Embed(
-            title="💰 فيزا - خدمات الدفع",
-            description="خدمات الدفع والبطاقات البنكية:",
-            color=discord.Color.gold()
-        )
-        
-        embed.add_field(
-            name="📋 الخدمات المتوفرة",
-            value="• بطاقات فيزا مسبقة الدفع\n• خدمات الدفع الإلكتروني\n• بطاقات هدايا\n• وأكثر...",
-            inline=False
-        )
-        
-        embed.add_field(
-            name="💡 ملاحظة",
-            value="يرجى ذكر نوع الخدمة والمبلغ المطلوب في رسالتك القادمة.",
-            inline=False
-        )
-        
-        await self.update_ticket_product(interaction, "فيزا", "في انتظار تحديد نوع الخدمة")
-        view = GenericProductView("فيزا")
-        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
-    
-    async def handle_posts_selection_ephemeral(self, interaction: discord.Interaction):
-        """Handle posts product selection with ephemeral message"""
-        embed = discord.Embed(
-            title="📢 بوستات - منشورات وسائل التواصل",
-            description="خدمات المحتوى والمنشورات:",
-            color=discord.Color.red()
-        )
-        
-        embed.add_field(
-            name="📋 الخدمات المتوفرة",
-            value="• منشورات Instagram\n• منشورات Twitter\n• محتوى TikTok\n• تصاميم منشورات\n• وأكثر...",
-            inline=False
-        )
-        
-        embed.add_field(
-            name="💡 ملاحظة",
-            value="يرجى وصف نوع المحتوى المطلوب والمنصة المستهدفة.",
-            inline=False
-        )
-        
-        await self.update_ticket_product(interaction, "بوستات", "في انتظار تحديد نوع المحتوى")
-        view = GenericProductView("بوستات") 
-        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
-    
-    async def handle_accounts_selection_ephemeral(self, interaction: discord.Interaction):
-        """Handle accounts (effects) product selection with ephemeral message"""
-        embed = discord.Embed(
-            title="📚 طلب افكت",
-            description="ابعت سعر الافكت + صورة + اسم حقك",
-            color=discord.Color.blue()
-        )
-        
-        await self.update_ticket_product(interaction, "افكتات", "في انتظار إرسال تفاصيل الافكت")
-        view = EffectRequestView(interaction.channel)
-        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
-    
-    async def handle_other_selection_ephemeral(self, interaction: discord.Interaction):
-        """Handle other products selection with ephemeral message"""
-        embed = discord.Embed(
-            title="📦 أخرى - خدمات إضافية",
-            description="اختر نوع الخدمة المطلوبة:",
-            color=discord.Color.orange()
-        )
-        
-        # Create view with sub-options
-        view = OtherCategoryView()
-        await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
-
-class OtherCategoryView(discord.ui.View):
-    """View for other category sub-options"""
-    
-    def __init__(self):
-        super().__init__(timeout=600)
-    
-    @discord.ui.button(label="💳 كردت", style=discord.ButtonStyle.secondary)
-    async def credit_button(self, interaction: discord.Interaction, button: discord.ui.Button):
-        """Handle credit selection"""
-        embed = discord.Embed(
-            title="💳 كردت الألعاب والمنصات",
-            description="اختر نوع الكردت المطلوب:",
-            color=discord.Color.blue()
-        )
-        
-        embed.add_field(
-            name="📋 الأنواع المتوفرة",
-            value="• Steam Credit\n• PlayStation Credit\n• Xbox Credit\n• Nintendo eShop Credit\n• وأكثر...",
-            inline=False
-        )
-        
-        embed.add_field(
-            name="💡 ملاحظة",
-            value="يرجى ذكر نوع الكردت والمبلغ المطلوب في رسالتك القادمة.",
-            inline=False
-        )
-        
-        # Update ticket with product info
-        await self.update_ticket_product(interaction, "كردت", "في انتظار تحديد نوع الكردت")
-        view = GenericProductView("كردت")
-        await interaction.response.edit_message(embed=embed, view=view)
-    
-    @discord.ui.button(label="🔄 تحويل عملات", style=discord.ButtonStyle.secondary)
-    async def currency_button(self, interaction: discord.Interaction, button: discord.ui.Button):
-        """Handle currency exchange selection"""
-        embed = discord.Embed(
-            title="🔄 تحويل عملات",
-            description="خدمات تحويل العملات:",
-            color=discord.Color.green()
-        )
-        
-        embed.add_field(
-            name="📋 الخدمات المتوفرة",
-            value="• تحويل دولار إلى جنيه\n• تحويل يورو إلى دولار\n• خدمات صرافة\n• وأكثر...",
-            inline=False
-        )
-        
-        embed.add_field(
-            name="💡 ملاحظة",  
-            value="يرجى ذكر المبلغ ونوع العملة المراد التحويل منها وإليها.",
-            inline=False
-        )
-        
-        # Update ticket with product info
-        await self.update_ticket_product(interaction, "تحويل عملات", "في انتظار تحديد تفاصيل التحويل")
-        view = GenericProductView("تحويل عملات")
-        await interaction.response.edit_message(embed=embed, view=view)
-    
-    @discord.ui.button(label="📺 عرض موجود في سيرفر", style=discord.ButtonStyle.secondary)
-    async def server_offer_button(self, interaction: discord.Interaction, button: discord.ui.Button):
-        """Handle server offer selection"""
-        embed = discord.Embed(
-            title="📺 عرض موجود في سيرفر",
-            description="اختيار عرض من العروض المتاحة في السيرفر:",
-            color=discord.Color.purple()
-        )
-        
-        embed.add_field(
-            name="📋 العروض المتوفرة",
-            value="• عروض خاصة\n• خصومات موسمية\n• باقات مجمعة\n• عروض محدودة الوقت",
-            inline=False
-        )
-        
-        embed.add_field(
-            name="💡 ملاحظة",
-            value="يرجى ذكر العرض المحدد الذي تريد الاستفادة منه.",
-            inline=False
-        )
-        
-        # Update ticket with product info
-        await self.update_ticket_product(interaction, "عرض موجود في سيرفر", "في انتظار تحديد العرض المطلوب")
-        view = GenericProductView("عرض موجود في سيرفر")
-        await interaction.response.edit_message(embed=embed, view=view)
-    
-    async def update_ticket_product(self, interaction: discord.Interaction, product_name: str, details: str):
-        """Update ticket with product information"""
-        try:
-            query = '''
-                UPDATE tickets 
-                SET product_name = ?, product_details = ?
-                WHERE channel_id = ?
-            '''
-            await interaction.client.db.execute_query(
-                query, 
-                (product_name, details, interaction.channel.id)
-            )
-        except Exception as e:
-            logging.error(f"خطأ في تحديث معلومات التذكرة: {e}")
-
-class EffectRequestView(discord.ui.View):
-    """View for effect requests with automatic processing"""
-    
-    def __init__(self, channel):
-        super().__init__(timeout=1800)  # 30 minutes timeout
-        self.effect_image = None
-        self.effect_price = None
-        self.buyer_name = None
-        self.processed = False
-        self.channel = channel
-        self.messages_to_delete = []
-        
-        # Start monitoring for messages after a brief delay
-        self.monitor_task = asyncio.create_task(self.start_monitoring())
-    
-    async def start_monitoring(self):
-        """Start monitoring after a short delay"""
-        await asyncio.sleep(3)  # Give time for the view to be sent
-        await self.monitor_messages()
-    
-    async def monitor_messages(self):
-        """Monitor channel for user messages and auto-process when complete"""
-        while not self.processed:
-            try:
-                has_image = False
-                has_price = False  
-                has_name = False
-                self.messages_to_delete = []
-                
-                # Check recent messages from user (not bot)
-                async for message in self.channel.history(limit=30):
-                    if message.author.bot:
-                        continue
-                        
-                    # Check for image
-                    if message.attachments and not has_image:
-                        for attachment in message.attachments:
-                            if any(attachment.filename.lower().endswith(ext) for ext in ['.png', '.jpg', '.jpeg', '.gif', '.webp']):
-                                self.effect_image = attachment.url
-                                self.messages_to_delete.append(message)
-                                has_image = True
-                                break
-                    
-                    # Check for price in message content
-                    content = message.content.lower()
-                    if ('$' in content or 'دولار' in content or 'سعر' in content) and not has_price:
-                        self.effect_price = message.content
-                        self.messages_to_delete.append(message)
-                        has_price = True
-                    
-                    # Check for name (simple heuristic - short text without price indicators)
-                    elif (len(message.content.split()) <= 3 and 
-                          len(message.content) < 50 and 
-                          not ('$' in content or 'سعر' in content or 'دولار' in content) and 
-                          not has_name and
-                          message.content.strip()):  # Not empty
-                        self.buyer_name = message.content
-                        self.messages_to_delete.append(message)
-                        has_name = True
-                
-                # If all three components are found, process automatically
-                if has_image and has_price and has_name:
-                    await self.auto_process_order()
-                    break
-                    
-                await asyncio.sleep(5)  # Check every 5 seconds
-                
-            except Exception as e:
-                logging.error(f"خطأ في مراقبة الرسائل: {e}")
-                await asyncio.sleep(10)
-    
-    async def auto_process_order(self):
-        """Automatically process the order when all info is collected"""
-        try:
-            self.processed = True
-            
-            # Change channel name to include effect status
-            try:
-                # Get first user (ticket owner) from channel name
-                channel_parts = self.channel.name.split('-')
-                if len(channel_parts) >= 2:
-                    username = channel_parts[1]
-                    discriminator = channel_parts[2] if len(channel_parts) > 2 else "0"
-                    new_channel_name = f"effect-{username}-{discriminator}"
-                    await self.channel.edit(name=new_channel_name)
-            except Exception as e:
-                logging.error(f"خطأ في تغيير اسم القناة: {e}")
-            
-            # Create order summary embed
-            order_embed = discord.Embed(
-                title="📦 Lava Store",
-                color=discord.Color.blue()
-            )
-            
-            order_embed.add_field(
-                name="Product",
-                value="effect",
-                inline=True
-            )
-            
-            order_embed.add_field(
-                name="Price", 
-                value=self.effect_price if self.effect_price else "9$",
-                inline=True
-            )
-            
-            order_embed.add_field(
-                name="Buyer Name",
-                value=self.buyer_name,
-                inline=True
-            )
-            
-            if self.effect_image:
-                order_embed.set_image(url=self.effect_image)
-            
-            # Send order summary with admin mention
-            await self.channel.send(embed=order_embed)
-            
-            # Delete user's messages after sending the summary
-            for msg in self.messages_to_delete:
-                try:
-                    await msg.delete()
-                except Exception as e:
-                    logging.error(f"خطأ في حذف الرسالة: {e}")
-            
-        except Exception as e:
-            logging.error(f"خطأ في المعالجة التلقائية للطلب: {e}")
-
-class GenericProductView(discord.ui.View):
-    """Generic view for product completion"""
-    
-    def __init__(self, product_name: str):
-        super().__init__(timeout=600)
-        self.product_name = product_name
-    
-    @discord.ui.button(label="تم", style=discord.ButtonStyle.success, emoji="✅")
-    async def done_button(self, interaction: discord.Interaction, button: discord.ui.Button):
-        """Handle product completion"""
-        try:
-            embed = discord.Embed(
-                title="✅ تم استلام طلبك",
-                description=f"شكراً لك! تم تسجيل طلبك من قسم **{self.product_name}** وسيقوم فريق العمل بمراجعته قريباً.",
-                color=discord.Color.green()
-            )
-            
-            embed.add_field(
-                name="⏰ وقت الاستجابة المتوقع",
-                value="عادة ما نرد خلال 24 ساعة",
-                inline=False
-            )
-            
-            # Update ticket in database
-            query = '''UPDATE tickets SET product_name = ?, product_details = ? WHERE channel_id = ?'''
-            await interaction.client.db.execute_query(
-                query, (self.product_name, "في انتظار مراجعة فريق العمل", interaction.channel.id)
-            )
-            
-            # Send notification to staff
-            staff_role_id = interaction.client.config.get('staff_role_id')
-            staff_role = interaction.guild.get_role(staff_role_id) if staff_role_id else None
-            
-            await interaction.response.edit_message(embed=embed, view=None)
-            
-            if staff_role:
-                notification_embed = discord.Embed(
-                    title="🔔 طلب منتج جديد",
-                    description=f"تم استلام طلب جديد من {interaction.user.mention}\n**المنتج:** {self.product_name}",
-                    color=discord.Color.orange()
-                )
-                
-                await interaction.followup.send(
-                    f"{staff_role.mention}",
-                    embed=notification_embed
-                )
-            
-        except Exception as e:
-            logging.error(f"خطأ في إتمام الطلب: {e}")
-            await interaction.response.send_message(
-                "❌ حدث خطأ أثناء معالجة طلبك.",
-                ephemeral=True
-            )
     
     async def handle_accounts_selection_ephemeral(self, interaction: discord.Interaction):
         """Handle accounts product selection with ephemeral message"""
