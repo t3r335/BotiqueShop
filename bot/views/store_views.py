@@ -287,18 +287,12 @@ class ProductDropdown(discord.ui.Select):
     async def handle_nitro_new_selection_ephemeral(self, interaction: discord.Interaction):
         """Handle new nitro products selection"""
         embed = discord.Embed(
-            title="💎 نيتروهات",
-            description="اختر نوع اشتراك النيترو:",
+            title="💎 نيترو",
+            description="اختر نوع النيترو:",
             color=discord.Color.purple()
         )
         
-        embed.add_field(
-            name="📋 الأنواع المتوفرة",
-            value="• Nitro Classic - شهري\n• Nitro Classic - سنوي\n• Nitro Plus - شهري\n• Nitro Plus - سنوي",
-            inline=False
-        )
-        
-        view = GenericProductView("نيتروهات")
+        view = NitroSelectionView()
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
 
     async def handle_visa_selection_ephemeral(self, interaction: discord.Interaction):
@@ -611,83 +605,89 @@ class ProductDropdown(discord.ui.Select):
             logging.error(f"خطأ في تحديث معلومات التذكرة: {e}")
 
 class NitroSelectionView(discord.ui.View):
-    """Nitro type and duration selection"""
+    """Nitro type selection"""
     
     def __init__(self):
-        super().__init__(timeout=300)
+        super().__init__(timeout=600)
     
-    @discord.ui.button(label="Nitro Basic", style=discord.ButtonStyle.secondary, emoji="💜")
+    @discord.ui.button(label="نيترو بيسك", style=discord.ButtonStyle.secondary, emoji="💜")
     async def nitro_basic(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.handle_nitro_type(interaction, "Nitro Basic")
+        await self.show_duration_selection(interaction, "نيترو بيسك")
     
-    @discord.ui.button(label="Nitro Gaming", style=discord.ButtonStyle.primary, emoji="🎮")
+    @discord.ui.button(label="قيمنق", style=discord.ButtonStyle.primary, emoji="🎮")
     async def nitro_gaming(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.handle_nitro_type(interaction, "Nitro Gaming")
+        await self.show_duration_selection(interaction, "قيمنق")
     
-    async def handle_nitro_type(self, interaction: discord.Interaction, nitro_type: str):
-        """Handle nitro type selection"""
-        view = NitroDurationView(nitro_type)
-        
-        embed = discord.Embed(
-            title=f"💎 {nitro_type}",
-            description="اختر مدة الاشتراك:",
-            color=discord.Color.purple()
-        )
-        
-        await interaction.response.edit_message(embed=embed, view=view)
+    async def show_duration_selection(self, interaction: discord.Interaction, nitro_type: str):
+        """Show duration selection for the chosen nitro type"""
+        try:
+            embed = discord.Embed(
+                title=f"💎 {nitro_type}",
+                description="اختر المدة:",
+                color=discord.Color.purple()
+            )
+            
+            view = NitroDurationView(nitro_type)
+            await interaction.response.edit_message(embed=embed, view=view)
+            
+        except Exception as e:
+            logging.error(f"خطأ في عرض خيارات المدة للنيترو: {e}")
+            await interaction.response.send_message(
+                "❌ حدث خطأ أثناء عرض خيارات المدة.",
+                ephemeral=True
+            )
 
 class NitroDurationView(discord.ui.View):
     """Nitro duration selection"""
     
     def __init__(self, nitro_type: str):
-        super().__init__(timeout=300)
+        super().__init__(timeout=600)
         self.nitro_type = nitro_type
     
-    @discord.ui.button(label="شهري", style=discord.ButtonStyle.secondary, emoji="📅")
+    @discord.ui.button(label="شهر", style=discord.ButtonStyle.secondary, emoji="📅")
     async def monthly(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.handle_duration(interaction, "شهري")
+        await self.finalize_nitro_selection(interaction, "شهر")
     
-    @discord.ui.button(label="سنوي", style=discord.ButtonStyle.primary, emoji="📆")
+    @discord.ui.button(label="سنة", style=discord.ButtonStyle.primary, emoji="📆")
     async def yearly(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.handle_duration(interaction, "سنوي")
+        await self.finalize_nitro_selection(interaction, "سنة")
     
-    async def handle_duration(self, interaction: discord.Interaction, duration: str):
-        """Handle duration selection"""
-        product_name = f"{self.nitro_type} - {duration}"
-        
-        # Check availability
-        is_available = await interaction.client.db.is_product_available(product_name)
-        if not is_available:
+    async def finalize_nitro_selection(self, interaction: discord.Interaction, duration: str):
+        """Finalize the nitro selection and show payment options"""
+        try:
+            full_product_name = f"{self.nitro_type} - {duration}"
+            
+            # Get price from config
+            config = interaction.client.config
+            price = config.get(f'products.نيترو.subcategories.{full_product_name}.price', 0)
+            
+            embed = discord.Embed(
+                title="✅ نيترو",
+                description=f"**{full_product_name}** - **${price:.0f}**",
+                color=discord.Color.green()
+            )
+            
+            # Update ticket with nitro info
+            query = '''
+                UPDATE tickets 
+                SET product_name = ?, product_details = ?, price = ?
+                WHERE channel_id = ?
+            '''
+            await interaction.client.db.execute_query(
+                query, 
+                ("نيترو", f"{full_product_name}", price, interaction.channel.id)
+            )
+            
+            # Show payment options
+            view = PaymentSelectionView("نيترو", price)
+            await interaction.response.edit_message(embed=embed, view=view)
+            
+        except Exception as e:
+            logging.error(f"خطأ في إنهاء اختيار النيترو: {e}")
             await interaction.response.send_message(
-                f"❌ عذراً، {product_name} غير متوفر حالياً. يرجى اختيار خيار آخر.",
+                "❌ حدث خطأ أثناء إنهاء اختيار النيترو.",
                 ephemeral=True
             )
-            return
-        
-        # Get price from config
-        price = interaction.client.config.get(f'products.نيترو.subcategories.{product_name}.price', 0.0)
-        
-        embed = discord.Embed(
-            title="✅ تم تأكيد اختيارك",
-            description=f"**المنتج:** {product_name}\n**السعر:** ${price:.2f}",
-            color=discord.Color.green()
-        )
-        
-        # Update ticket with product info
-        query = '''
-            UPDATE tickets 
-            SET product_name = ?, product_details = ?, price = ?
-            WHERE channel_id = ?
-        '''
-        await interaction.client.db.execute_query(
-            query, 
-            (product_name, f"نوع: {self.nitro_type}, المدة: {duration}", price, interaction.channel.id)
-        )
-        
-        # Show payment options
-        payment_view = PaymentSelectionView(product_name, price)
-        
-        await interaction.response.edit_message(embed=embed, view=payment_view)
 
 class DesignDetailsView(discord.ui.View):
     """Design details collection"""

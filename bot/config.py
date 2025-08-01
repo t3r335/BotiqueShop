@@ -49,10 +49,10 @@ class Config:
                     "available": True,
                     "base_price": 5.0,
                     "subcategories": {
-                        "Nitro Basic - شهري": {"available": True, "price": 3.0},
-                        "Nitro Basic - سنوي": {"available": True, "price": 30.0},
-                        "Nitro Gaming - شهري": {"available": True, "price": 10.0},
-                        "Nitro Gaming - سنوي": {"available": True, "price": 100.0}
+                        "نيترو بيسك - شهر": {"available": True, "price": 3.0},
+                        "نيترو بيسك - سنة": {"available": True, "price": 30.0},
+                        "قيمنق - شهر": {"available": True, "price": 10.0},
+                        "قيمنق - سنة": {"available": True, "price": 100.0}
                     }
                 },
                 "حسابات": {
