@@ -64,6 +64,16 @@ class Config:
                         "Disney+": {"available": True, "price": 12.0}
                     }
                 },
+                "بوستات": {
+                    "available": True,
+                    "base_price": 0.0,
+                    "subcategories": {
+                        "7 بوست - شهر واحد": {"available": True, "price": 15.0},
+                        "7 بوست - 3 أشهر": {"available": True, "price": 40.0},
+                        "14 بوست - شهر واحد": {"available": True, "price": 25.0},
+                        "14 بوست - 3 أشهر": {"available": True, "price": 70.0}
+                    }
+                },
                 "أخرى": {
                     "available": True,
                     "base_price": 0.0,

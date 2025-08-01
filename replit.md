@@ -32,6 +32,7 @@ This is a comprehensive Discord store bot designed to manage an online store dir
 - **NEW: Unified product selection interface (no separate messages)**
 - **NEW: Payment confirmation system with ProBot-style invoices**
 - **NEW: Ephemeral (private) product selection responses for customer privacy**
+- **NEW: Discord Server Boosts system with flexible options (7/14 boosts, 1/3 months)**
 
 ✅ **RUNNING AND OPERATIONAL (Last Updated: July 31, 2025):**
 - ✅ Bot successfully connected to Discord Gateway and fully operational

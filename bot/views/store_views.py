@@ -319,20 +319,26 @@ class ProductDropdown(discord.ui.Select):
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
 
     async def handle_posts_selection_ephemeral(self, interaction: discord.Interaction):
-        """Handle social media posts selection"""
+        """Handle Discord Server Boosts selection"""
         embed = discord.Embed(
-            title="📢 بوستات وسائل التواصل",
-            description="اختر نوع المنشورات المطلوبة:",
-            color=discord.Color.orange()
+            title="🚀 بوستات Discord Server",
+            description="اختر عدد البوستات المطلوبة:",
+            color=discord.Color.purple()
         )
         
         embed.add_field(
-            name="📋 الأنواع المتوفرة",
-            value="• Instagram Posts\n• Facebook Posts\n• Twitter Posts\n• LinkedIn Posts",
+            name="💎 البوستات المتوفرة",
+            value="• **7 بوست** - للحصول على مميزات السيرفر الأساسية\n• **14 بوست** - للحصول على جميع مميزات السيرفر",
             inline=False
         )
         
-        view = GenericProductView("بوستات")
+        embed.add_field(
+            name="⏱️ خيارات المدة",
+            value="• شهر واحد\n• 3 أشهر (توفير أكبر)",
+            inline=False
+        )
+        
+        view = BoostsSelectionView()
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
     async def handle_other_selection_ephemeral(self, interaction: discord.Interaction):
@@ -1209,5 +1215,129 @@ class GenericProductView(discord.ui.View):
             logging.error(f"خطأ في تأكيد الطلب: {e}")
             await interaction.response.send_message(
                 "❌ حدث خطأ أثناء إرسال الطلب.",
+                ephemeral=True
+            )
+
+class BoostsSelectionView(discord.ui.View):
+    """Discord Server Boosts selection view"""
+    
+    def __init__(self):
+        super().__init__(timeout=600)
+    
+    @discord.ui.button(label="7 بوست", style=discord.ButtonStyle.secondary, emoji="🚀")
+    async def seven_boosts(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Handle 7 boosts selection"""
+        await self.show_duration_selection(interaction, "7 بوست")
+    
+    @discord.ui.button(label="14 بوست", style=discord.ButtonStyle.primary, emoji="🚀🚀")
+    async def fourteen_boosts(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Handle 14 boosts selection"""
+        await self.show_duration_selection(interaction, "14 بوست")
+    
+    async def show_duration_selection(self, interaction: discord.Interaction, boost_count: str):
+        """Show duration selection for the chosen boost count"""
+        try:
+            embed = discord.Embed(
+                title=f"🚀 {boost_count} - اختر المدة",
+                description=f"لقد اخترت **{boost_count}**، الآن اختر مدة الاشتراك:",
+                color=discord.Color.purple()
+            )
+            
+            # Get prices from config
+            config = interaction.client.config
+            monthly_price = config.get(f'products.بوستات.subcategories.{boost_count} - شهر واحد.price', 0)
+            three_months_price = config.get(f'products.بوستات.subcategories.{boost_count} - 3 أشهر.price', 0)
+            
+            embed.add_field(
+                name="📅 الخيارات المتوفرة",
+                value=f"• **شهر واحد** - ${monthly_price:.0f}\n• **3 أشهر** - ${three_months_price:.0f} (توفير أكبر)",
+                inline=False
+            )
+            
+            embed.add_field(
+                name="💎 مميزات البوستات",
+                value="• تحسين ترتيب السيرفر\n• مميزات إضافية للأعضاء\n• شارة مميزة للسيرفر\n• جودة صوت أعلى",
+                inline=False
+            )
+            
+            view = BoostDurationView(boost_count)
+            await interaction.response.edit_message(embed=embed, view=view)
+            
+        except Exception as e:
+            logging.error(f"خطأ في عرض خيارات المدة للبوستات: {e}")
+            await interaction.response.send_message(
+                "❌ حدث خطأ أثناء عرض خيارات المدة.",
+                ephemeral=True
+            )
+
+class BoostDurationView(discord.ui.View):
+    """View for selecting boost duration"""
+    
+    def __init__(self, boost_count: str):
+        super().__init__(timeout=600)
+        self.boost_count = boost_count
+    
+    @discord.ui.button(label="شهر واحد", style=discord.ButtonStyle.secondary, emoji="📅")
+    async def one_month(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Handle 1 month duration selection"""
+        await self.finalize_boost_selection(interaction, "شهر واحد")
+    
+    @discord.ui.button(label="3 أشهر", style=discord.ButtonStyle.primary, emoji="📆")
+    async def three_months(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Handle 3 months duration selection"""
+        await self.finalize_boost_selection(interaction, "3 أشهر")
+    
+    async def finalize_boost_selection(self, interaction: discord.Interaction, duration: str):
+        """Finalize the boost selection and show payment options"""
+        try:
+            full_product_name = f"{self.boost_count} - {duration}"
+            
+            # Get price from config
+            config = interaction.client.config
+            price = config.get(f'products.بوستات.subcategories.{full_product_name}.price', 0)
+            
+            embed = discord.Embed(
+                title="✅ تم اختيار البوستات",
+                description=f"لقد اخترت **{full_product_name}** بسعر **${price:.0f}**",
+                color=discord.Color.green()
+            )
+            
+            embed.add_field(
+                name="📋 تفاصيل الطلب",
+                value=f"**عدد البوستات:** {self.boost_count}\n**المدة:** {duration}\n**السعر:** ${price:.0f}",
+                inline=False
+            )
+            
+            embed.add_field(
+                name="📝 معلومات مطلوبة",
+                value="يرجى تزويدنا برابط السيرفر الذي تريد إضافة البوستات له في رسالتك القادمة.",
+                inline=False
+            )
+            
+            embed.add_field(
+                name="💳 الخطوة التالية",
+                value="اختر طريقة الدفع المناسبة لك من الأزرار أدناه:",
+                inline=False
+            )
+            
+            # Update ticket with boost info
+            query = '''
+                UPDATE tickets 
+                SET product_name = ?, product_details = ?, price = ?
+                WHERE channel_id = ?
+            '''
+            await interaction.client.db.execute_query(
+                query, 
+                ("بوستات", f"{full_product_name} - في انتظار رابط السيرفر", price, interaction.channel.id)
+            )
+            
+            # Show payment options
+            view = PaymentMethodView("بوستات", price)
+            await interaction.response.edit_message(embed=embed, view=view)
+            
+        except Exception as e:
+            logging.error(f"خطأ في إنهاء اختيار البوستات: {e}")
+            await interaction.response.send_message(
+                "❌ حدث خطأ أثناء إنهاء اختيار البوستات.",
                 ephemeral=True
             )
