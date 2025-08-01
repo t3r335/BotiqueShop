@@ -161,29 +161,33 @@ class ProductDropdown(discord.ui.Select):
     def __init__(self):
         options = [
             discord.SelectOption(
-                label="تصميم",
-                description="لوقو، بانر، أفاتار وأكثر",
-                emoji=Emojis.DESIGN
+                label="آكانت",
+                description="تأثيرات وموارد التصميم",
+                emoji="🏠"
             ),
             discord.SelectOption(
-                label="نيترو",
+                label="نيتروهات",
                 description="اشتراكات Discord Nitro",
-                emoji=Emojis.NITRO
+                emoji="💎"
             ),
             discord.SelectOption(
-                label="حسابات",
-                description="حسابات المنصات المختلفة",
-                emoji=Emojis.ACCOUNTS
+                label="فيزا",
+                description="خدمات الدفع والبطاقات البنكية",
+                emoji="💰"
+            ),
+            discord.SelectOption(
+                label="بوستات",
+                description="منشورات ومحتوى وسائل التواصل",
+                emoji="📢"
             ),
             discord.SelectOption(
                 label="أخرى",
-                description="منتجات أخرى",
-                emoji=Emojis.OTHER
+                description="كردت، تحويل عملات، وعروض السيرفر",
+                emoji="📦"
             )
         ]
         
         super().__init__(
-            placeholder="اختر نوع المنتج...",
             options=options,
             custom_id="product_selection"
         )
@@ -203,12 +207,14 @@ class ProductDropdown(discord.ui.Select):
                 return
             
             # Send product-specific information as ephemeral (hidden) message
-            if selected_product == "تصميم":
-                await self.handle_design_selection_ephemeral(interaction)
-            elif selected_product == "نيترو":
-                await self.handle_nitro_selection_ephemeral(interaction)
-            elif selected_product == "حسابات":
+            if selected_product == "آكانت":
                 await self.handle_accounts_selection_ephemeral(interaction)
+            elif selected_product == "نيتروهات":
+                await self.handle_nitro_new_selection_ephemeral(interaction)
+            elif selected_product == "فيزا":
+                await self.handle_visa_selection_ephemeral(interaction)
+            elif selected_product == "بوستات":
+                await self.handle_posts_selection_ephemeral(interaction)
             elif selected_product == "أخرى":
                 await self.handle_other_selection_ephemeral(interaction)
                 
@@ -254,28 +260,30 @@ class ProductDropdown(discord.ui.Select):
     async def handle_accounts_selection_ephemeral(self, interaction: discord.Interaction):
         """Handle accounts product selection with ephemeral message"""
         embed = discord.Embed(
-            title="💻 لقد اخترت قسم الحسابات",
-            description="الرجاء كتابة نوع الحساب المطلوب والسعر المتفق عليه مع البائع.",
+            title="🏠 لقد اخترت قسم الآكانت",
+            description="الرجاء كتابة نوع المنتج المطلوب والسعر المتفق عليه مع البائع.",
             color=discord.Color.green()
         )
         
         embed.add_field(
-            name="📋 أمثلة على الحسابات المتوفرة",
-            value="• Netflix\n• Spotify\n• Disney+\n• Adobe Creative Suite\n• وأكثر...",
+            name="📋 أمثلة على المنتجات المتوفرة",
+            value="• Photoshop Actions\n• Design Templates\n• Stock Photos\n• Video Effects\n• وأكثر...",
             inline=False
         )
         
         embed.add_field(
             name="💡 ملاحظة",
-            value="يرجى ذكر نوع الحساب والسعر المتفق عليه في رسالتك القادمة.",
+            value="يرجى ذكر نوع المنتج والسعر المتفق عليه في رسالتك القادمة.",
             inline=False
         )
         
         # Update ticket with product info
-        await self.update_ticket_product(interaction, "حسابات", "في انتظار تحديد نوع الحساب")
+        await self.update_ticket_product(interaction, "آكانت", "في انتظار تحديد نوع الحساب")
         
         view = AccountsDetailsView()
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+    
+
     
     async def handle_other_selection_ephemeral(self, interaction: discord.Interaction):
         """Handle other products selection with ephemeral message"""
