@@ -288,13 +288,19 @@ class SlashCommands(commands.Cog):
     @app_commands.describe(
         category="فئة المنتج (مثل: نيترو، فيزا، بوستات)",
         product="اسم المنتج المحدد", 
-        price="السعر الجديد بالدولار"
+        currency="نوع العملة",
+        price="السعر الجديد"
     )
+    @app_commands.choices(currency=[
+        app_commands.Choice(name="دولار ($)", value="usd"),
+        app_commands.Choice(name="كريدت", value="credit")
+    ])
     async def setprice(
         self, 
         interaction: discord.Interaction,
         category: str,
         product: str,
+        currency: str,
         price: float
     ):
         """تحديث سعر منتج معين"""
@@ -338,11 +344,22 @@ class SlashCommands(commands.Cog):
                 )
                 return
             
+            # تحديد رمز العملة ومفتاح التخزين
+            if currency == "usd":
+                currency_symbol = "$"
+                price_key = f'products.{category}.subcategories.{product}.price'
+                old_price_key = 'price'
+            else:  # credit
+                currency_symbol = "كريدت"
+                price_key = f'products.{category}.subcategories.{product}.price_credit'
+                old_price_key = 'price_credit'
+            
             # الحصول على السعر القديم
-            old_price = self.bot.config.get(f'products.{category}.subcategories.{product}.price', 0)
+            subcategory_data = self.bot.config.get(f'products.{category}.subcategories.{product}', {})
+            old_price = subcategory_data.get(old_price_key, 0)
             
             # تحديث السعر
-            self.bot.config.set(f'products.{category}.subcategories.{product}.price', price)
+            self.bot.config.set(price_key, price)
             
             # إنشاء رسالة تأكيد
             embed = discord.Embed(
@@ -357,14 +374,20 @@ class SlashCommands(commands.Cog):
             )
             
             embed.add_field(
+                name="العملة",
+                value=f"{'دولار' if currency == 'usd' else 'كريدت'}",
+                inline=True
+            )
+            
+            embed.add_field(
                 name="السعر القديم",
-                value=f"${old_price:.2f}",
+                value=f"{old_price:.0f} {currency_symbol}",
                 inline=True
             )
             
             embed.add_field(
                 name="السعر الجديد", 
-                value=f"${price:.2f}",
+                value=f"{price:.0f} {currency_symbol}",
                 inline=True
             )
             
@@ -378,7 +401,8 @@ class SlashCommands(commands.Cog):
             await interaction.response.send_message(embed=embed)
             
             # لوق التغيير
-            logging.info(f"تحديث سعر - المنتج: {category}/{product}, السعر القديم: ${old_price}, السعر الجديد: ${price}, بواسطة: {interaction.user.display_name}")
+            currency_name = "دولار" if currency == "usd" else "كريدت"
+            logging.info(f"تحديث سعر - المنتج: {category}/{product}, العملة: {currency_name}, السعر القديم: {old_price} {currency_symbol}, السعر الجديد: {price} {currency_symbol}, بواسطة: {interaction.user.display_name}")
             
         except Exception as e:
             logging.error(f"خطأ في أمر setprice: {e}")
@@ -424,9 +448,14 @@ class SlashCommands(commands.Cog):
                 if subcategories:
                     price_list = ""
                     for sub_name, sub_data in subcategories.items():
-                        price = sub_data.get('price', 0)
+                        price_usd = sub_data.get('price', 0)
+                        price_credit = sub_data.get('price_credit', 0)
                         available = "✅" if sub_data.get('available', True) else "❌"
-                        price_list += f"{available} **{sub_name}**: ${price:.2f}\n"
+                        
+                        if price_credit > 0:
+                            price_list += f"{available} **{sub_name}**: ${price_usd:.0f} | {price_credit:.0f} كريدت\n"
+                        else:
+                            price_list += f"{available} **{sub_name}**: ${price_usd:.0f}\n"
                     
                     embed.add_field(
                         name="المنتجات والأسعار",
@@ -452,9 +481,14 @@ class SlashCommands(commands.Cog):
                     if subcategories:
                         price_list = ""
                         for sub_name, sub_data in subcategories.items():
-                            price = sub_data.get('price', 0)
+                            price_usd = sub_data.get('price', 0)
+                            price_credit = sub_data.get('price_credit', 0)
                             available = "✅" if sub_data.get('available', True) else "❌"
-                            price_list += f"{available} {sub_name}: ${price:.2f}\n"
+                            
+                            if price_credit > 0:
+                                price_list += f"{available} {sub_name}: ${price_usd:.0f} | {price_credit:.0f} كريدت\n"
+                            else:
+                                price_list += f"{available} {sub_name}: ${price_usd:.0f}\n"
                         
                         embed.add_field(
                             name=f"🏷️ {cat_name}",
@@ -464,7 +498,7 @@ class SlashCommands(commands.Cog):
             
             embed.add_field(
                 name="📝 كيفية تحديث الأسعار",
-                value="استخدم: `/setprice` مع اختيار الفئة والمنتج والسعر الجديد",
+                value="استخدم: `/setprice` مع اختيار الفئة والمنتج ونوع العملة (دولار/كريدت) والسعر الجديد",
                 inline=False
             )
             
