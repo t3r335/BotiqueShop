@@ -824,6 +824,150 @@ class PrefixCommands(commands.Cog):
             logging.error(f"خطأ في أمر taxcalc: {e}")
             await ctx.send("❌ خطأ في حساب الضريبة. تأكد من صحة المبلغ.")
     
+    @commands.command(name="setprice", aliases=["سعر"])
+    @require_role("staff")
+    async def set_price(self, ctx, product_category: str, subcategory: str, new_price: float):
+        """تغيير سعر منتج معين (للموظفين)"""
+        try:
+            # التحقق من وجود الفئة الرئيسية
+            if product_category not in self.bot.config.get('products', {}):
+                available_categories = list(self.bot.config.get('products', {}).keys())
+                await ctx.send(f"❌ فئة المنتج غير موجودة. الفئات المتوفرة: {', '.join(available_categories)}")
+                return
+            
+            # التحقق من وجود الفئة الفرعية
+            subcategories = self.bot.config.get(f'products.{product_category}.subcategories', {})
+            if subcategory not in subcategories:
+                available_subs = list(subcategories.keys())
+                await ctx.send(f"❌ المنتج غير موجود في فئة {product_category}. المنتجات المتوفرة: {', '.join(available_subs)}")
+                return
+            
+            # التحقق من صحة السعر
+            if new_price < 0:
+                await ctx.send("❌ السعر يجب أن يكون رقم موجب.")
+                return
+            
+            # الحصول على السعر القديم
+            old_price = self.bot.config.get(f'products.{product_category}.subcategories.{subcategory}.price', 0)
+            
+            # تحديث السعر
+            self.bot.config.set(f'products.{product_category}.subcategories.{subcategory}.price', new_price)
+            
+            # إنشاء رسالة تأكيد
+            embed = discord.Embed(
+                title="✅ تم تحديث السعر بنجاح",
+                color=discord.Color.green()
+            )
+            
+            embed.add_field(
+                name="المنتج",
+                value=f"{product_category} - {subcategory}",
+                inline=False
+            )
+            
+            embed.add_field(
+                name="السعر القديم",
+                value=f"${old_price:.2f}",
+                inline=True
+            )
+            
+            embed.add_field(
+                name="السعر الجديد", 
+                value=f"${new_price:.2f}",
+                inline=True
+            )
+            
+            embed.add_field(
+                name="تم التحديث بواسطة",
+                value=ctx.author.mention,
+                inline=False
+            )
+            
+            embed.timestamp = datetime.datetime.now()
+            await ctx.send(embed=embed)
+            
+            # لوق التغيير
+            logging.info(f"تحديث سعر - المنتج: {product_category}/{subcategory}, السعر القديم: ${old_price}, السعر الجديد: ${new_price}, بواسطة: {ctx.author.display_name}")
+            
+        except ValueError:
+            await ctx.send("❌ يرجى إدخال سعر صحيح (رقم).")
+        except Exception as e:
+            logging.error(f"خطأ في أمر setprice: {e}")
+            await ctx.send("❌ حدث خطأ أثناء تحديث السعر.")
+    
+    @commands.command(name="prices", aliases=["أسعار"])
+    @require_role("staff") 
+    async def show_prices(self, ctx, category: str = None):
+        """عرض أسعار المنتجات (للموظفين)"""
+        try:
+            products = self.bot.config.get('products', {})
+            
+            if category:
+                # عرض منتجات فئة معينة
+                if category not in products:
+                    available_categories = list(products.keys())
+                    await ctx.send(f"❌ فئة غير موجودة. الفئات المتوفرة: {', '.join(available_categories)}")
+                    return
+                
+                embed = discord.Embed(
+                    title=f"💰 أسعار منتجات: {category}",
+                    color=discord.Color.blue()
+                )
+                
+                subcategories = products[category].get('subcategories', {})
+                if subcategories:
+                    price_list = ""
+                    for sub_name, sub_data in subcategories.items():
+                        price = sub_data.get('price', 0)
+                        available = "✅" if sub_data.get('available', True) else "❌"
+                        price_list += f"{available} **{sub_name}**: ${price:.2f}\n"
+                    
+                    embed.add_field(
+                        name="المنتجات والأسعار",
+                        value=price_list,
+                        inline=False
+                    )
+                else:
+                    embed.add_field(
+                        name="ملاحظة",
+                        value="لا توجد منتجات في هذه الفئة",
+                        inline=False
+                    )
+                
+            else:
+                # عرض جميع الفئات
+                embed = discord.Embed(
+                    title="💰 جميع أسعار المنتجات",
+                    color=discord.Color.blue()
+                )
+                
+                for cat_name, cat_data in products.items():
+                    subcategories = cat_data.get('subcategories', {})
+                    if subcategories:
+                        price_list = ""
+                        for sub_name, sub_data in subcategories.items():
+                            price = sub_data.get('price', 0)
+                            available = "✅" if sub_data.get('available', True) else "❌"
+                            price_list += f"{available} {sub_name}: ${price:.2f}\n"
+                        
+                        embed.add_field(
+                            name=f"🏷️ {cat_name}",
+                            value=price_list[:1024],  # حد الحقل
+                            inline=True
+                        )
+            
+            embed.add_field(
+                name="📝 كيفية تحديث الأسعار",
+                value="استخدم: `-setprice فئة منتج سعر_جديد`\nمثال: `-setprice نيترو \"نيترو بيسك - شهر\" 5.0`",
+                inline=False
+            )
+            
+            await ctx.send(embed=embed)
+            
+        except Exception as e:
+            logging.error(f"خطأ في أمر prices: {e}")
+            await ctx.send("❌ حدث خطأ أثناء عرض الأسعار.")
+    
     @commands.command(name="reverse", aliases=["عكسي"])
     async def reverse_tax(self, ctx, *, final_amount: str):
         """حساب المبلغ الأصلي من المبلغ النهائي (بعد الضريبة)"""
