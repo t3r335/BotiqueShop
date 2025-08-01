@@ -283,6 +283,199 @@ class SlashCommands(commands.Cog):
                 "❌ حدث خطأ أثناء تحديث توفر المنتج.",
                 ephemeral=True
             )
+    
+    @app_commands.command(name="setprice", description="تحديث سعر منتج معين (للموظفين)")
+    @app_commands.describe(
+        category="فئة المنتج (مثل: نيترو، فيزا، بوستات)",
+        product="اسم المنتج المحدد", 
+        price="السعر الجديد بالدولار"
+    )
+    async def setprice(
+        self, 
+        interaction: discord.Interaction,
+        category: str,
+        product: str,
+        price: float
+    ):
+        """تحديث سعر منتج معين"""
+        # Check staff permissions
+        staff_role_id = self.bot.config.get('staff_role_id')
+        if staff_role_id:
+            staff_role = interaction.guild.get_role(staff_role_id)
+            if not staff_role or staff_role not in interaction.user.roles:
+                await interaction.response.send_message(
+                    "❌ هذا الأمر مخصص لفريق العمل فقط.",
+                    ephemeral=True
+                )
+                return
+        
+        try:
+            # التحقق من وجود الفئة الرئيسية
+            if category not in self.bot.config.get('products', {}):
+                available_categories = list(self.bot.config.get('products', {}).keys())
+                await interaction.response.send_message(
+                    f"❌ فئة المنتج غير موجودة.\nالفئات المتوفرة: {', '.join(available_categories)}",
+                    ephemeral=True
+                )
+                return
+            
+            # التحقق من وجود الفئة الفرعية
+            subcategories = self.bot.config.get(f'products.{category}.subcategories', {})
+            if product not in subcategories:
+                available_products = list(subcategories.keys())
+                await interaction.response.send_message(
+                    f"❌ المنتج غير موجود في فئة {category}.\nالمنتجات المتوفرة:\n" + 
+                    "\n".join([f"• {p}" for p in available_products]),
+                    ephemeral=True
+                )
+                return
+            
+            # التحقق من صحة السعر
+            if price < 0:
+                await interaction.response.send_message(
+                    "❌ السعر يجب أن يكون رقم موجب.",
+                    ephemeral=True
+                )
+                return
+            
+            # الحصول على السعر القديم
+            old_price = self.bot.config.get(f'products.{category}.subcategories.{product}.price', 0)
+            
+            # تحديث السعر
+            self.bot.config.set(f'products.{category}.subcategories.{product}.price', price)
+            
+            # إنشاء رسالة تأكيد
+            embed = discord.Embed(
+                title="✅ تم تحديث السعر بنجاح",
+                color=discord.Color.green()
+            )
+            
+            embed.add_field(
+                name="المنتج",
+                value=f"{category} - {product}",
+                inline=False
+            )
+            
+            embed.add_field(
+                name="السعر القديم",
+                value=f"${old_price:.2f}",
+                inline=True
+            )
+            
+            embed.add_field(
+                name="السعر الجديد", 
+                value=f"${price:.2f}",
+                inline=True
+            )
+            
+            embed.add_field(
+                name="تم التحديث بواسطة",
+                value=interaction.user.mention,
+                inline=False
+            )
+            
+            embed.timestamp = datetime.datetime.now()
+            await interaction.response.send_message(embed=embed)
+            
+            # لوق التغيير
+            logging.info(f"تحديث سعر - المنتج: {category}/{product}, السعر القديم: ${old_price}, السعر الجديد: ${price}, بواسطة: {interaction.user.display_name}")
+            
+        except Exception as e:
+            logging.error(f"خطأ في أمر setprice: {e}")
+            await interaction.response.send_message(
+                "❌ حدث خطأ أثناء تحديث السعر.",
+                ephemeral=True
+            )
+    
+    @app_commands.command(name="prices", description="عرض أسعار المنتجات الحالية (للموظفين)")
+    @app_commands.describe(category="فئة معينة لعرض أسعارها (اختياري)")
+    async def prices(self, interaction: discord.Interaction, category: str = None):
+        """عرض أسعار المنتجات"""
+        # Check staff permissions
+        staff_role_id = self.bot.config.get('staff_role_id')
+        if staff_role_id:
+            staff_role = interaction.guild.get_role(staff_role_id)
+            if not staff_role or staff_role not in interaction.user.roles:
+                await interaction.response.send_message(
+                    "❌ هذا الأمر مخصص لفريق العمل فقط.",
+                    ephemeral=True
+                )
+                return
+        
+        try:
+            products = self.bot.config.get('products', {})
+            
+            if category:
+                # عرض منتجات فئة معينة
+                if category not in products:
+                    available_categories = list(products.keys())
+                    await interaction.response.send_message(
+                        f"❌ فئة غير موجودة.\nالفئات المتوفرة: {', '.join(available_categories)}",
+                        ephemeral=True
+                    )
+                    return
+                
+                embed = discord.Embed(
+                    title=f"💰 أسعار منتجات: {category}",
+                    color=discord.Color.blue()
+                )
+                
+                subcategories = products[category].get('subcategories', {})
+                if subcategories:
+                    price_list = ""
+                    for sub_name, sub_data in subcategories.items():
+                        price = sub_data.get('price', 0)
+                        available = "✅" if sub_data.get('available', True) else "❌"
+                        price_list += f"{available} **{sub_name}**: ${price:.2f}\n"
+                    
+                    embed.add_field(
+                        name="المنتجات والأسعار",
+                        value=price_list,
+                        inline=False
+                    )
+                else:
+                    embed.add_field(
+                        name="ملاحظة",
+                        value="لا توجد منتجات في هذه الفئة",
+                        inline=False
+                    )
+                
+            else:
+                # عرض جميع الفئات
+                embed = discord.Embed(
+                    title="💰 جميع أسعار المنتجات",
+                    color=discord.Color.blue()
+                )
+                
+                for cat_name, cat_data in products.items():
+                    subcategories = cat_data.get('subcategories', {})
+                    if subcategories:
+                        price_list = ""
+                        for sub_name, sub_data in subcategories.items():
+                            price = sub_data.get('price', 0)
+                            available = "✅" if sub_data.get('available', True) else "❌"
+                            price_list += f"{available} {sub_name}: ${price:.2f}\n"
+                        
+                        embed.add_field(
+                            name=f"🏷️ {cat_name}",
+                            value=price_list[:1024],
+                            inline=True
+                        )
+            
+            embed.add_field(
+                name="📝 كيفية تحديث الأسعار",
+                value="استخدم: `/setprice` مع اختيار الفئة والمنتج والسعر الجديد",
+                inline=False
+            )
+            
+            await interaction.response.send_message(embed=embed, ephemeral=True)
+            
+        except Exception as e:
+            logging.error(f"خطأ في أمر prices: {e}")
+            await interaction.response.send_message(
+                "❌ حدث خطأ أثناء عرض الأسعار.",
+                ephemeral=True
+            )
 
 async def setup(bot):
     await bot.add_cog(SlashCommands(bot))

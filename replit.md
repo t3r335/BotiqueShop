@@ -37,6 +37,8 @@ This is a comprehensive Discord store bot designed to manage an online store dir
 - **NEW: Simplified Visa system with direct buttons (تفعيل داخل حساب/تفعيل لوحدك)**
 - **NEW: Enhanced invoice system with admin logging and persistent ticket links**
 - **NEW: Private invoice messages without ticket links (links only in admin logs)**
+- **NEW: Slash commands for price management (/setprice and /prices for staff)**
+- **NEW: Complete price management system with validation and logging**
 
 ✅ **RUNNING AND OPERATIONAL (Last Updated: August 1, 2025):**
 - ✅ Bot successfully connected to Discord Gateway and fully operational
