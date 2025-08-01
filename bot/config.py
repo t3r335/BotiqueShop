@@ -55,6 +55,14 @@ class Config:
                         "قيمنق - سنة": {"available": True, "price": 100.0}
                     }
                 },
+                "فيزا": {
+                    "available": True,
+                    "base_price": 0.0,
+                    "subcategories": {
+                        "تفعيل داخل حساب": {"available": True, "price": 20.0},
+                        "تفعيل لوحدك": {"available": True, "price": 25.0}
+                    }
+                },
                 "حسابات": {
                     "available": True,
                     "base_price": 5.0,

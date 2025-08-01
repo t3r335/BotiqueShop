@@ -298,18 +298,12 @@ class ProductDropdown(discord.ui.Select):
     async def handle_visa_selection_ephemeral(self, interaction: discord.Interaction):
         """Handle visa/payment cards selection"""
         embed = discord.Embed(
-            title="💰 فيزا وخدمات الدفع",
-            description="اختر نوع البطاقة أو الخدمة المطلوبة:",
+            title="💰 فيزا",
+            description="اختر نوع التفعيل:",
             color=discord.Color.green()
         )
         
-        embed.add_field(
-            name="📋 الأنواع المتوفرة",
-            value="• Virtual Visa Card\n• Prepaid Card\n• PayPal Balance\n• Apple Pay Card",
-            inline=False
-        )
-        
-        view = GenericProductView("فيزا")
+        view = VisaSelectionView()
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
 
     async def handle_posts_selection_ephemeral(self, interaction: discord.Interaction):
@@ -1292,5 +1286,56 @@ class BoostDurationView(discord.ui.View):
             logging.error(f"خطأ في إنهاء اختيار البوستات: {e}")
             await interaction.response.send_message(
                 "❌ حدث خطأ أثناء إنهاء اختيار البوستات.",
+                ephemeral=True
+            )
+
+class VisaSelectionView(discord.ui.View):
+    """Visa activation type selection view"""
+    
+    def __init__(self):
+        super().__init__(timeout=600)
+    
+    @discord.ui.button(label="تفعيل داخل حساب", style=discord.ButtonStyle.secondary, emoji="👤")
+    async def inside_account(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Handle inside account activation"""
+        await self.finalize_visa_selection(interaction, "تفعيل داخل حساب")
+    
+    @discord.ui.button(label="تفعيل لوحدك", style=discord.ButtonStyle.primary, emoji="🔐")
+    async def solo_activation(self, interaction: discord.Interaction, button: discord.ui.Button):
+        """Handle solo activation"""
+        await self.finalize_visa_selection(interaction, "تفعيل لوحدك")
+    
+    async def finalize_visa_selection(self, interaction: discord.Interaction, visa_type: str):
+        """Finalize the visa selection and show payment options"""
+        try:
+            # Get price from config
+            config = interaction.client.config
+            price = config.get(f'products.فيزا.subcategories.{visa_type}.price', 0)
+            
+            embed = discord.Embed(
+                title="✅ فيزا",
+                description=f"**{visa_type}** - **${price:.0f}**",
+                color=discord.Color.green()
+            )
+            
+            # Update ticket with visa info
+            query = '''
+                UPDATE tickets 
+                SET product_name = ?, product_details = ?, price = ?
+                WHERE channel_id = ?
+            '''
+            await interaction.client.db.execute_query(
+                query, 
+                ("فيزا", f"{visa_type}", price, interaction.channel.id)
+            )
+            
+            # Show payment options
+            view = PaymentSelectionView("فيزا", price)
+            await interaction.response.edit_message(embed=embed, view=view)
+            
+        except Exception as e:
+            logging.error(f"خطأ في إنهاء اختيار الفيزا: {e}")
+            await interaction.response.send_message(
+                "❌ حدث خطأ أثناء إنهاء اختيار الفيزا.",
                 ephemeral=True
             )
