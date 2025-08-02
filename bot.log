@@ -1,0 +1,1166 @@
+2025-07-31 15:47:09,484 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 15:47:09,485 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-07-31 15:47:35,041 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 15:47:35,042 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-07-31 15:49:19,078 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 15:49:19,079 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 15:49:19,079 - discord.client - INFO - logging in using static token
+2025-07-31 15:49:19,079 - discord.client - INFO - logging in using static token
+2025-07-31 15:49:19,770 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 15:49:19,788 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 15:49:20,100 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 15:49:20,364 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 7b37c9347473df820e26d226ad4a2d1c).
+2025-07-31 15:49:22,394 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 15:49:22,397 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 15:50:20,469 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 15:50:20,652 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 28b32b575f71a2b59f1ba96b1c588e7f).
+2025-07-31 15:50:22,705 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 15:50:22,705 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 15:51:15,175 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 15:51:15,178 - discord.client - INFO - logging in using static token
+2025-07-31 15:51:15,187 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 15:51:15,189 - discord.client - INFO - logging in using static token
+2025-07-31 15:51:15,657 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 15:51:15,781 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 15:51:15,908 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 15:51:16,099 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: f8c09a900c0e5ba96ef51db84c9deb90).
+2025-07-31 15:51:18,131 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 15:51:18,134 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 15:52:15,916 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 15:52:16,170 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 77387ab5f0f47995d22e17d1772bc28e).
+2025-07-31 15:52:18,212 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 15:52:18,212 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 15:52:49,787 - discord.gateway - INFO - Shard ID None has successfully RESUMED session 77387ab5f0f47995d22e17d1772bc28e.
+2025-07-31 15:55:28,466 - root - ERROR - خطأ في أمر setup: 404 Not Found (error code: 10062): Unknown interaction
+2025-07-31 15:55:28,533 - discord.app_commands.tree - ERROR - Ignoring exception in command 'setup'
+Traceback (most recent call last):
+  File "/home/runner/workspace/bot/commands/slash_commands.py", line 124, in setup
+    await interaction.response.defer(ephemeral=True)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 844, in defer
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 224, in request
+    raise NotFound(response, data)
+discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/app_commands/commands.py", line 857, in _do_call
+    return await self._callback(self.binding, interaction, **params)  # type: ignore
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/bot/commands/slash_commands.py", line 218, in setup
+    await interaction.response.send_message(
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 226, in request
+    raise HTTPException(response, data)
+discord.errors.HTTPException: 400 Bad Request (error code: 40060): Interaction has already been acknowledged.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/app_commands/tree.py", line 1310, in _call
+    await command._invoke_with_namespace(interaction, namespace)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/app_commands/commands.py", line 883, in _invoke_with_namespace
+    return await self._do_call(interaction, transformed_values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/app_commands/commands.py", line 876, in _do_call
+    raise CommandInvokeError(self, e) from e
+discord.app_commands.errors.CommandInvokeError: Command 'setup' raised an exception: HTTPException: 400 Bad Request (error code: 40060): Interaction has already been acknowledged.
+2025-07-31 15:55:35,666 - root - ERROR - خطأ في فتح التذكرة: 404 Not Found (error code: 10062): Unknown interaction
+2025-07-31 15:55:35,727 - discord.ui.view - ERROR - Ignoring exception in view <StoreView timeout=None children=1> for item <Button style=<ButtonStyle.primary: 1> url=None disabled=False label='فتح تذكرة شراء' emoji=<PartialEmoji animated=False name='🎫' id=None> row=None sku_id=None>
+Traceback (most recent call last):
+  File "/home/runner/workspace/bot/views/store_views.py", line 25, in open_ticket
+    await interaction.response.send_message(
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 224, in request
+    raise NotFound(response, data)
+discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/ui/view.py", line 435, in _scheduled_task
+    await item.callback(interaction)
+  File "/home/runner/workspace/bot/views/store_views.py", line 142, in open_ticket
+    await interaction.response.send_message(
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 226, in request
+    raise HTTPException(response, data)
+discord.errors.HTTPException: 400 Bad Request (error code: 40060): Interaction has already been acknowledged.
+2025-07-31 15:55:41,796 - root - ERROR - خطأ في اختيار المنتج: 404 Not Found (error code: 10062): Unknown interaction
+2025-07-31 15:55:41,886 - discord.ui.view - ERROR - Ignoring exception in view <ProductSelectionView timeout=None children=1> for item <ProductDropdown placeholder='اختر نوع المنتج...' min_values=1 max_values=1 disabled=False>
+Traceback (most recent call last):
+  File "/home/runner/workspace/bot/views/store_views.py", line 206, in callback
+    await interaction.response.edit_message(view=None)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1154, in edit_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 224, in request
+    raise NotFound(response, data)
+discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/ui/view.py", line 435, in _scheduled_task
+    await item.callback(interaction)
+  File "/home/runner/workspace/bot/views/store_views.py", line 220, in callback
+    await interaction.response.send_message(
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 224, in request
+    raise NotFound(response, data)
+discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+2025-07-31 15:59:25,644 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 15:59:25,647 - discord.client - INFO - logging in using static token
+2025-07-31 15:59:26,086 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 15:59:26,369 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 15:59:26,640 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: b6fc1348b13bd70560b2641d8d7b89b5).
+2025-07-31 15:59:28,680 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 15:59:28,682 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 15:59:37,231 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 15:59:37,232 - discord.client - INFO - logging in using static token
+2025-07-31 15:59:37,686 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 15:59:43,245 - root - ERROR - خطأ في تنفيذ الاستعلام: table sales has no column named commission_amount
+2025-07-31 15:59:43,246 - root - ERROR - الاستعلام: 
+                INSERT INTO sales (
+                    customer_id, customer_username, staff_id, staff_username,
+                    product_name, product_details, price, commission_amount,
+                    net_amount, points_awarded, ticket_id, ticket_name, payment_method
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            
+2025-07-31 15:59:43,247 - root - ERROR - المعاملات: (394912002843344898, 'abo ibrahim', 394912002843344898, 'abo ibrahim', 'Nitro Gaming - شهري', 'نوع: Nitro Gaming, المدة: شهري', 10.0, 1.0, 9.0, 10, 1400507196554346616, 'ticket-1c2-0', 'PayPal')
+2025-07-31 15:59:43,248 - root - ERROR - خطأ في إنشاء سجل البيع: table sales has no column named commission_amount
+2025-07-31 16:00:26,374 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 16:00:26,590 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: a9ee55a4bed515e661715dcfc86f043f).
+2025-07-31 16:00:28,630 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 16:00:28,631 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 16:01:15,436 - root - ERROR - خطأ في الأمر: message is a required argument that is missing.
+2025-07-31 16:05:23,122 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 16:05:23,124 - discord.client - INFO - logging in using static token
+2025-07-31 16:05:25,417 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 16:05:25,670 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 16:05:26,040 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: d2412347de61bddc14fe83e57a90873d).
+2025-07-31 16:05:28,070 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 16:05:28,071 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 16:27:04,397 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 16:27:04,400 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 16:27:04,400 - discord.client - INFO - logging in using static token
+2025-07-31 16:27:04,401 - discord.client - INFO - logging in using static token
+2025-07-31 16:27:04,938 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 16:27:05,133 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 16:27:05,140 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 16:27:05,510 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 8660950bd9c9ed70714ac51c8badb0bc).
+2025-07-31 16:27:07,548 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 16:27:07,549 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 16:28:05,604 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 16:28:05,820 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: b7bb5f2944240f4c5dbc7b2dd348997c).
+2025-07-31 16:28:07,885 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 16:28:07,885 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 16:28:52,111 - root - ERROR - خطأ في أمر dn: unsupported operand type(s) for *: 'NoneType' and 'float'
+2025-07-31 16:28:52,120 - root - ERROR - خطأ في أمر dn: unsupported operand type(s) for *: 'NoneType' and 'float'
+2025-07-31 16:29:11,302 - root - ERROR - خطأ في فتح التذكرة: 404 Not Found (error code: 10062): Unknown interaction
+2025-07-31 16:29:11,359 - discord.ui.view - ERROR - Ignoring exception in view <StoreView timeout=None children=1> for item <Button style=<ButtonStyle.primary: 1> url=None disabled=False label='فتح تذكرة شراء' emoji=<PartialEmoji animated=False name='🎫' id=None> row=None sku_id=None>
+Traceback (most recent call last):
+  File "/home/runner/workspace/bot/views/store_views.py", line 45, in open_ticket
+    await interaction.response.defer(ephemeral=True)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 844, in defer
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 224, in request
+    raise NotFound(response, data)
+discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/ui/view.py", line 435, in _scheduled_task
+    await item.callback(interaction)
+  File "/home/runner/workspace/bot/views/store_views.py", line 142, in open_ticket
+    await interaction.response.send_message(
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 226, in request
+    raise HTTPException(response, data)
+discord.errors.HTTPException: 400 Bad Request (error code: 40060): Interaction has already been acknowledged.
+2025-07-31 16:29:21,441 - root - ERROR - خطأ في اختيار المنتج: 404 Not Found (error code: 10062): Unknown interaction
+2025-07-31 16:29:21,524 - discord.ui.view - ERROR - Ignoring exception in view <ProductSelectionView timeout=None children=1> for item <ProductDropdown placeholder='اختر نوع المنتج...' min_values=1 max_values=1 disabled=False>
+Traceback (most recent call last):
+  File "/home/runner/workspace/bot/views/store_views.py", line 199, in callback
+    await interaction.response.send_message(
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 224, in request
+    raise NotFound(response, data)
+discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/ui/view.py", line 435, in _scheduled_task
+    await item.callback(interaction)
+  File "/home/runner/workspace/bot/views/store_views.py", line 220, in callback
+    await interaction.response.send_message(
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 226, in request
+    raise HTTPException(response, data)
+discord.errors.HTTPException: 400 Bad Request (error code: 40060): Interaction has already been acknowledged.
+2025-07-31 16:29:23,983 - root - ERROR - خطأ في اختيار المنتج: 404 Not Found (error code: 10062): Unknown interaction
+2025-07-31 16:29:24,051 - discord.ui.view - ERROR - Ignoring exception in view <ProductSelectionView timeout=None children=1> for item <ProductDropdown placeholder='اختر نوع المنتج...' min_values=1 max_values=1 disabled=False>
+Traceback (most recent call last):
+  File "/home/runner/workspace/bot/views/store_views.py", line 206, in callback
+    await interaction.response.edit_message(view=None)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1154, in edit_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 224, in request
+    raise NotFound(response, data)
+discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/ui/view.py", line 435, in _scheduled_task
+    await item.callback(interaction)
+  File "/home/runner/workspace/bot/views/store_views.py", line 220, in callback
+    await interaction.response.send_message(
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 226, in request
+    raise HTTPException(response, data)
+discord.errors.HTTPException: 400 Bad Request (error code: 40060): Interaction has already been acknowledged.
+2025-07-31 16:30:24,446 - root - ERROR - خطأ في تنفيذ الاستعلام: table sales has no column named commission_amount
+2025-07-31 16:30:24,446 - root - ERROR - الاستعلام: 
+                INSERT INTO sales (
+                    customer_id, customer_username, staff_id, staff_username,
+                    product_name, product_details, price, commission_amount,
+                    net_amount, points_awarded, ticket_id, ticket_name, payment_method
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            
+2025-07-31 16:30:24,448 - root - ERROR - المعاملات: (394912002843344898, 'abo ibrahim', 394912002843344898, 'abo ibrahim', 'Nitro Basic - سنوي', 'نوع: Nitro Basic, المدة: سنوي', 30.0, 3.0, 27.0, 30, 1400515650849472562, 'ticket-1c2-0', 'Credit')
+2025-07-31 16:30:24,448 - root - ERROR - خطأ في إنشاء سجل البيع: table sales has no column named commission_amount
+2025-07-31 16:30:24,604 - root - ERROR - خطأ في تنفيذ الاستعلام: table sales has no column named commission_amount
+2025-07-31 16:30:24,604 - root - ERROR - الاستعلام: 
+                INSERT INTO sales (
+                    customer_id, customer_username, staff_id, staff_username,
+                    product_name, product_details, price, commission_amount,
+                    net_amount, points_awarded, ticket_id, ticket_name, payment_method
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            
+2025-07-31 16:30:24,604 - root - ERROR - المعاملات: (394912002843344898, 'abo ibrahim', 394912002843344898, 'abo ibrahim', 'Nitro Basic - سنوي', 'نوع: Nitro Basic, المدة: سنوي', 30.0, 3.0, 27.0, 30, 1400515650849472562, 'ticket-1c2-0', 'Credit')
+2025-07-31 16:30:24,604 - root - ERROR - خطأ في إنشاء سجل البيع: table sales has no column named commission_amount
+2025-07-31 16:31:44,726 - root - ERROR - خطأ في أمر setup: 404 Not Found (error code: 10062): Unknown interaction
+2025-07-31 16:31:44,785 - discord.app_commands.tree - ERROR - Ignoring exception in command 'setup'
+Traceback (most recent call last):
+  File "/home/runner/workspace/bot/commands/slash_commands.py", line 124, in setup
+    await interaction.response.defer(ephemeral=True)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 844, in defer
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 224, in request
+    raise NotFound(response, data)
+discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/app_commands/commands.py", line 857, in _do_call
+    return await self._callback(self.binding, interaction, **params)  # type: ignore
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/bot/commands/slash_commands.py", line 218, in setup
+    await interaction.response.send_message(
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 226, in request
+    raise HTTPException(response, data)
+discord.errors.HTTPException: 400 Bad Request (error code: 40060): Interaction has already been acknowledged.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/app_commands/tree.py", line 1310, in _call
+    await command._invoke_with_namespace(interaction, namespace)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/app_commands/commands.py", line 883, in _invoke_with_namespace
+    return await self._do_call(interaction, transformed_values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/app_commands/commands.py", line 876, in _do_call
+    raise CommandInvokeError(self, e) from e
+discord.app_commands.errors.CommandInvokeError: Command 'setup' raised an exception: HTTPException: 400 Bad Request (error code: 40060): Interaction has already been acknowledged.
+2025-07-31 16:31:46,472 - root - ERROR - خطأ في فتح التذكرة: 400 Bad Request (error code: 40060): Interaction has already been acknowledged.
+2025-07-31 16:31:46,534 - discord.ui.view - ERROR - Ignoring exception in view <StoreView timeout=None children=1> for item <Button style=<ButtonStyle.primary: 1> url=None disabled=False label='فتح تذكرة شراء' emoji=<PartialEmoji animated=False name='🎫' id=None> row=None sku_id=None>
+Traceback (most recent call last):
+  File "/home/runner/workspace/bot/views/store_views.py", line 45, in open_ticket
+    await interaction.response.defer(ephemeral=True)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 844, in defer
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 226, in request
+    raise HTTPException(response, data)
+discord.errors.HTTPException: 400 Bad Request (error code: 40060): Interaction has already been acknowledged.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/ui/view.py", line 435, in _scheduled_task
+    await item.callback(interaction)
+  File "/home/runner/workspace/bot/views/store_views.py", line 142, in open_ticket
+    await interaction.response.send_message(
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 226, in request
+    raise HTTPException(response, data)
+discord.errors.HTTPException: 400 Bad Request (error code: 40060): Interaction has already been acknowledged.
+2025-07-31 16:31:50,936 - root - ERROR - خطأ في اختيار المنتج: 404 Not Found (error code: 10062): Unknown interaction
+2025-07-31 16:31:51,004 - discord.ui.view - ERROR - Ignoring exception in view <ProductSelectionView timeout=None children=1> for item <ProductDropdown placeholder='اختر نوع المنتج...' min_values=1 max_values=1 disabled=False>
+Traceback (most recent call last):
+  File "/home/runner/workspace/bot/views/store_views.py", line 206, in callback
+    await interaction.response.edit_message(view=None)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1154, in edit_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 224, in request
+    raise NotFound(response, data)
+discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/ui/view.py", line 435, in _scheduled_task
+    await item.callback(interaction)
+  File "/home/runner/workspace/bot/views/store_views.py", line 220, in callback
+    await interaction.response.send_message(
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 226, in request
+    raise HTTPException(response, data)
+discord.errors.HTTPException: 400 Bad Request (error code: 40060): Interaction has already been acknowledged.
+2025-07-31 16:32:19,694 - root - ERROR - خطأ في أمر shop: 404 Not Found (error code: 10062): Unknown interaction
+2025-07-31 16:32:19,776 - discord.app_commands.tree - ERROR - Ignoring exception in command 'shop'
+Traceback (most recent call last):
+  File "/home/runner/workspace/bot/commands/slash_commands.py", line 47, in shop
+    await interaction.response.send_message(embed=embed, view=view)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 224, in request
+    raise NotFound(response, data)
+discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/app_commands/commands.py", line 857, in _do_call
+    return await self._callback(self.binding, interaction, **params)  # type: ignore
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/bot/commands/slash_commands.py", line 51, in shop
+    await interaction.response.send_message(
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 224, in request
+    raise NotFound(response, data)
+discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/app_commands/tree.py", line 1310, in _call
+    await command._invoke_with_namespace(interaction, namespace)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/app_commands/commands.py", line 883, in _invoke_with_namespace
+    return await self._do_call(interaction, transformed_values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/app_commands/commands.py", line 876, in _do_call
+    raise CommandInvokeError(self, e) from e
+discord.app_commands.errors.CommandInvokeError: Command 'shop' raised an exception: NotFound: 404 Not Found (error code: 10062): Unknown interaction
+2025-07-31 17:25:41,190 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:25:41,191 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:25:41,324 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-07-31 17:25:41,326 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-07-31 17:26:09,730 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:26:09,731 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-07-31 17:26:09,732 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:26:09,733 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-07-31 17:26:54,456 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:26:54,458 - discord.client - INFO - logging in using static token
+2025-07-31 17:26:54,579 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:26:54,580 - discord.client - INFO - logging in using static token
+2025-07-31 17:26:55,087 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 17:26:55,090 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 17:26:55,388 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 17:26:55,718 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 6f87671b07c93daecccfed6d28383f54).
+2025-07-31 17:26:57,753 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 17:26:57,755 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 17:27:19,447 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:27:19,448 - discord.client - INFO - logging in using static token
+2025-07-31 17:27:19,977 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:27:19,977 - discord.client - INFO - logging in using static token
+2025-07-31 17:27:20,132 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 17:27:20,283 - discord.http - WARNING - We are being rate limited. PUT https://discord.com/api/v10/applications/1297531770773700608/commands responded with 429. Retrying in 4.95 seconds.
+2025-07-31 17:27:20,553 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 17:27:20,727 - discord.http - WARNING - We are being rate limited. PUT https://discord.com/api/v10/applications/1297531770773700608/commands responded with 429. Retrying in 4.51 seconds.
+2025-07-31 17:27:25,410 - discord.http - WARNING - We are being rate limited. PUT https://discord.com/api/v10/applications/1297531770773700608/commands responded with 429. Retrying in 29.82 seconds.
+2025-07-31 17:28:40,029 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:28:40,030 - discord.client - INFO - logging in using static token
+2025-07-31 17:28:40,777 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 17:29:25,564 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 17:29:25,869 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 2655033eb1ebeecc3c9cecbf2534eba1).
+2025-07-31 17:29:27,904 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 17:29:27,904 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 17:32:54,551 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:32:54,551 - discord.client - INFO - logging in using static token
+2025-07-31 17:32:55,076 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 17:32:55,398 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 17:32:55,696 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: dc345272fd95ee448131ff2814a1d34f).
+2025-07-31 17:32:57,729 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 17:32:57,730 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 17:38:31,664 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:38:31,666 - discord.client - INFO - logging in using static token
+2025-07-31 17:38:32,283 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 17:38:32,521 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 17:38:32,896 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: f62215be132d64fca112011928684117).
+2025-07-31 17:38:34,932 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 17:38:34,932 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 17:40:10,158 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:40:10,159 - discord.client - INFO - logging in using static token
+2025-07-31 17:40:11,035 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 17:40:11,459 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 17:40:12,173 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 0cb279271529a04f109eceaaeef49b3a).
+2025-07-31 17:40:14,211 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 17:40:14,211 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 17:43:05,598 - root - ERROR - خطأ في الأمر: The check functions for command close failed.
+2025-07-31 17:45:14,306 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:45:14,307 - discord.client - INFO - logging in using static token
+2025-07-31 17:45:15,094 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 17:45:15,716 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 17:45:16,069 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 8a18764b92bd06aac0b0a888b83fb83e).
+2025-07-31 17:45:18,098 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 17:45:18,098 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 17:47:48,459 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:47:48,459 - discord.client - INFO - logging in using static token
+2025-07-31 17:47:49,079 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 17:47:49,368 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 17:47:49,719 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: d6ac2948f9e485e998920bd2031cc70c).
+2025-07-31 17:47:51,755 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 17:47:51,755 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 17:49:18,839 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:49:18,840 - discord.client - INFO - logging in using static token
+2025-07-31 17:49:19,452 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 17:49:19,928 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 17:49:20,570 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 1aa4287caa3f45fdb9a96bc3a7f56ce3).
+2025-07-31 17:49:22,604 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 17:49:22,604 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 17:51:43,074 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:51:43,075 - discord.client - INFO - logging in using static token
+2025-07-31 17:51:43,730 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 17:51:44,169 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 17:51:44,562 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: cca862b0b7c72e5d33368c98ba2ba98a).
+2025-07-31 17:51:46,605 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 17:51:46,606 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 17:57:11,911 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:57:11,911 - discord.client - INFO - logging in using static token
+2025-07-31 17:57:12,514 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 17:57:12,877 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 17:57:13,256 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: fe1977de2b1af4ccd0e9fba48d70b00d).
+2025-07-31 17:57:15,288 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 17:57:15,290 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 17:59:04,439 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 17:59:04,439 - discord.client - INFO - logging in using static token
+2025-07-31 17:59:05,160 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 17:59:05,672 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 17:59:05,999 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: f7e4e1c917625f09ee572d29a99ba27e).
+2025-07-31 17:59:08,065 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 17:59:08,065 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:00:14,567 - root - ERROR - خطأ في أمر tax: مبلغ غير صالح
+2025-07-31 18:01:03,833 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:01:03,834 - discord.client - INFO - logging in using static token
+2025-07-31 18:01:04,644 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:01:05,142 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:01:05,520 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: b5813233e9e3a34a3e9418fb22b0e9f5).
+2025-07-31 18:01:07,554 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:01:07,554 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:05:28,453 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:05:28,456 - discord.client - INFO - logging in using static token
+2025-07-31 18:05:28,940 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:05:29,328 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:05:29,600 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 03365292e00248e7f6f78e2e63b47277).
+2025-07-31 18:05:31,638 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:05:31,640 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:07:21,810 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:07:21,811 - discord.client - INFO - logging in using static token
+2025-07-31 18:07:22,354 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:07:22,892 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:07:23,203 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 69232324a61adabf558a049d72a9c973).
+2025-07-31 18:07:25,245 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:07:25,245 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:09:00,085 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:09:00,086 - discord.client - INFO - logging in using static token
+2025-07-31 18:09:03,230 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:09:03,826 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:09:04,280 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 7e144d8a21d0df30f7c37958801b967b).
+2025-07-31 18:09:06,318 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:09:06,318 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:10:56,411 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:10:56,417 - discord.client - INFO - logging in using static token
+2025-07-31 18:10:57,090 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:10:57,650 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:10:58,092 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 1b8bb4cfeed27dfb0e77bca2923b941c).
+2025-07-31 18:11:00,163 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:11:00,163 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:13:27,659 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:13:27,660 - discord.client - INFO - logging in using static token
+2025-07-31 18:13:28,253 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:13:28,610 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:13:28,964 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 8a25bd85f8987a2f09687dc3869e128e).
+2025-07-31 18:13:31,000 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:13:31,000 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:14:35,115 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:14:35,115 - discord.client - INFO - logging in using static token
+2025-07-31 18:14:35,722 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:14:36,040 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:14:36,428 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: a9aa01a39426d80de9408ee3db34c6dd).
+2025-07-31 18:14:38,458 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:14:38,458 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:14:48,657 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:14:48,658 - discord.client - INFO - logging in using static token
+2025-07-31 18:14:49,203 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:15:36,119 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:15:36,518 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 50b040b5b8c6f85d3c9fb10884d925d2).
+2025-07-31 18:15:38,553 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:15:38,553 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:15:41,356 - root - ERROR - خطأ في الأمر: Converting to "float" failed for parameter "amount".
+2025-07-31 18:17:14,664 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:17:14,665 - discord.client - INFO - logging in using static token
+2025-07-31 18:17:15,418 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:17:15,846 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:17:16,180 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: e77f65e39b64e0cd9927b74137850c42).
+2025-07-31 18:17:18,214 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:17:18,214 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:20:26,012 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:20:26,015 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-07-31 18:25:24,387 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:25:24,388 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-07-31 18:26:07,189 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:26:07,190 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-07-31 18:26:25,128 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:26:25,128 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-07-31 18:26:33,460 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:26:33,460 - discord.client - INFO - logging in using static token
+2025-07-31 18:26:33,958 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:26:34,270 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:26:34,661 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 0f58c474bef850c99b7c814b1e9b842e).
+2025-07-31 18:26:36,696 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:26:36,696 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:31:14,659 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:31:14,662 - discord.client - INFO - logging in using static token
+2025-07-31 18:31:15,289 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:31:15,290 - root - ERROR - خطأ في تشغيل البوت: The command tax is already an existing command or alias.
+2025-07-31 18:31:57,529 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:31:57,530 - discord.client - INFO - logging in using static token
+2025-07-31 18:31:58,214 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:31:58,485 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:31:59,022 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: ac0226fba396f90ccebe7a9c4293baa1).
+2025-07-31 18:32:01,048 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:32:01,048 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:33:25,339 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:33:25,344 - discord.client - INFO - logging in using static token
+2025-07-31 18:33:25,955 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:33:26,258 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:33:26,617 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: ec6f09c6509ae88a46fe8d106a603023).
+2025-07-31 18:33:28,656 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:33:28,656 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:34:51,431 - root - ERROR - خطأ في تنفيذ الاستعلام: table sales has no column named commission_amount
+2025-07-31 18:34:51,431 - root - ERROR - الاستعلام: 
+                INSERT INTO sales (
+                    customer_id, customer_username, staff_id, staff_username,
+                    product_name, product_details, price, commission_amount,
+                    net_amount, points_awarded, ticket_id, ticket_name, payment_method
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            
+2025-07-31 18:34:51,432 - root - ERROR - المعاملات: (394912002843344898, 'abo ibrahim', 394912002843344898, 'abo ibrahim', 'Nitro Gaming - شهري', 'نوع: Nitro Gaming, المدة: شهري', 10.0, 1.0, 9.0, 10, 1400534281092206725, 'ticket-1c2-0', 'Credit')
+2025-07-31 18:34:51,432 - root - ERROR - خطأ في إنشاء سجل البيع: table sales has no column named commission_amount
+2025-07-31 18:38:05,778 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:38:05,778 - discord.client - INFO - logging in using static token
+2025-07-31 18:38:06,387 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:38:06,729 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:38:07,054 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 18ba43996ddadcd007e8b45c9e6545e2).
+2025-07-31 18:38:09,091 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:38:09,091 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:39:01,451 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:39:01,452 - discord.client - INFO - logging in using static token
+2025-07-31 18:39:02,076 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:39:02,407 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:39:02,759 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 94606f62b901ebfa8de313a7e02a1ed6).
+2025-07-31 18:39:04,814 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:39:04,814 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:42:26,992 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:42:26,992 - discord.client - INFO - logging in using static token
+2025-07-31 18:42:27,617 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:42:27,915 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:42:28,365 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 61b90b9f79c082f2c242869462b716d3).
+2025-07-31 18:42:30,403 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:42:30,404 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:50:09,034 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:50:09,034 - discord.client - INFO - logging in using static token
+2025-07-31 18:50:09,537 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:50:10,175 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:50:10,481 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 24bcc8238a06f39d592ee7e8130710cf).
+2025-07-31 18:50:12,528 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:50:12,529 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:52:07,062 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:52:07,063 - discord.client - INFO - logging in using static token
+2025-07-31 18:52:07,578 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:52:07,883 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:52:10,041 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: a9c7853f138b61aadfd65603a9d3ed18).
+2025-07-31 18:52:12,090 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:52:12,090 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 18:59:05,548 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 18:59:05,551 - discord.client - INFO - logging in using static token
+2025-07-31 18:59:05,986 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 18:59:06,327 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 18:59:06,621 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 4f657aa5310cc35b372bc4f41dbd4f85).
+2025-07-31 18:59:08,655 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 18:59:08,656 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 19:00:55,881 - root - INFO - تأكيد دفع - العميل: abo ibrahim (394912002843344898), الفاتورة: INV-2025-4297, المنتج: حسابات
+2025-07-31 19:03:17,009 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 19:03:17,010 - discord.client - INFO - logging in using static token
+2025-07-31 19:03:17,718 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 19:03:18,009 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 19:03:19,797 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 8c4e9af8960627cc1d8992fbeb21ab39).
+2025-07-31 19:03:21,841 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 19:03:21,841 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 19:59:09,136 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 19:59:09,137 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-07-31 19:59:58,981 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 19:59:58,982 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-07-31 20:00:49,203 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 20:00:49,203 - discord.client - INFO - logging in using static token
+2025-07-31 20:00:49,629 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 20:00:49,981 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 20:00:50,309 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 78d0c62281373eb6ce25dc890c2e7c08).
+2025-07-31 20:00:52,339 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 20:00:52,340 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 20:27:21,462 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 20:27:21,463 - discord.client - INFO - logging in using static token
+2025-07-31 20:27:22,875 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 20:27:23,204 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 20:27:23,475 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 019b7a5ea78747fd91f466090e9a869e).
+2025-07-31 20:27:25,510 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 20:27:25,521 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 20:32:14,951 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 20:32:14,952 - discord.client - INFO - logging in using static token
+2025-07-31 20:32:15,399 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 20:32:15,624 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 20:32:15,961 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 90ed605d5da3997cb29c110d37c4361c).
+2025-07-31 20:32:17,995 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 20:32:17,995 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 20:47:10,952 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 20:47:11,131 - discord.client - INFO - logging in using static token
+2025-07-31 20:47:11,576 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 20:47:11,907 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 20:47:12,120 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 411a0f7b3727d0babbfce8e1c16dd119).
+2025-07-31 20:47:14,175 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 20:47:14,175 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 20:52:20,696 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 20:52:20,697 - discord.client - INFO - logging in using static token
+2025-07-31 20:52:21,378 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 20:52:21,709 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 20:52:21,915 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: b76fc41fd150a5126644da7a8d7e3474).
+2025-07-31 20:52:23,953 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 20:52:23,953 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 21:03:03,557 - root - ERROR - خطأ في اختيار المنتج: 'ProductDropdown' object has no attribute 'handle_nitro_new_selection_ephemeral'
+2025-07-31 21:04:55,749 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 21:04:55,752 - discord.client - INFO - logging in using static token
+2025-07-31 21:04:56,355 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 21:04:56,681 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 21:04:57,073 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: e213cf46e39b6ff4e984f02778f56de5).
+2025-07-31 21:04:59,106 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 21:04:59,106 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 21:05:48,292 - root - ERROR - خطأ في اختيار المنتج: 'ProductDropdown' object has no attribute 'handle_nitro_new_selection_ephemeral'
+2025-07-31 21:06:05,509 - root - ERROR - خطأ في أمر dn: unsupported operand type(s) for *: 'NoneType' and 'float'
+2025-07-31 21:11:26,122 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 21:11:26,123 - discord.client - INFO - logging in using static token
+2025-07-31 21:11:26,527 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 21:11:26,528 - root - ERROR - خطأ في تشغيل البوت: View is not persistent. Items need to have a custom_id set and View must have no timeout
+2025-07-31 21:11:57,237 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 21:11:57,237 - discord.client - INFO - logging in using static token
+2025-07-31 21:11:57,673 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 21:11:57,674 - root - ERROR - خطأ في تشغيل البوت: View is not persistent. Items need to have a custom_id set and View must have no timeout
+2025-07-31 21:12:39,952 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 21:12:39,952 - discord.client - INFO - logging in using static token
+2025-07-31 21:12:40,469 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 21:12:40,806 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 21:12:41,048 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: ccb15b58f84dbecb0fb58568a0953cb1).
+2025-07-31 21:12:43,083 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 21:12:43,083 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 21:14:01,058 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 21:14:01,058 - discord.client - INFO - logging in using static token
+2025-07-31 21:14:01,843 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 21:14:02,252 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 21:14:02,478 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 35722eb00a5f8be5d1fb56e06823940c).
+2025-07-31 21:14:04,515 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 21:14:04,515 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 21:15:14,105 - root - ERROR - خطأ في إنشاء التذكرة: Database.create_ticket() takes 2 positional arguments but 5 were given
+2025-07-31 21:15:24,486 - root - ERROR - خطأ في إنشاء التذكرة: Database.create_ticket() takes 2 positional arguments but 5 were given
+2025-07-31 21:22:15,843 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 21:22:15,852 - discord.client - INFO - logging in using static token
+2025-07-31 21:22:16,359 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 21:22:16,579 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 21:22:17,161 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 5aa645b7d6ceb8b2077416c0e8254e32).
+2025-07-31 21:22:19,198 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 21:22:19,199 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 21:26:51,396 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 21:26:51,399 - discord.client - INFO - logging in using static token
+2025-07-31 21:26:51,865 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 21:26:51,865 - root - ERROR - خطأ في تشغيل البوت: View is not persistent. Items need to have a custom_id set and View must have no timeout
+2025-07-31 21:26:55,500 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 21:26:55,500 - discord.client - INFO - logging in using static token
+2025-07-31 21:26:55,984 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 21:26:55,985 - root - ERROR - خطأ في تشغيل البوت: View is not persistent. Items need to have a custom_id set and View must have no timeout
+2025-07-31 21:27:58,953 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 21:27:58,954 - discord.client - INFO - logging in using static token
+2025-07-31 21:27:59,403 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 21:27:59,953 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 21:28:00,253 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: e76913c949e96b84c5354f553eb5d98c).
+2025-07-31 21:28:02,288 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 21:28:02,288 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 21:33:06,393 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 21:33:06,395 - discord.client - INFO - logging in using static token
+2025-07-31 21:33:07,012 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 21:33:07,359 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 21:33:07,589 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 7d85197ca9716b8d8bd8c8b21f6ff0b5).
+2025-07-31 21:33:09,636 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 21:33:09,645 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 21:33:41,541 - root - ERROR - خطأ في إنشاء التذكرة: Database.create_ticket() takes 2 positional arguments but 5 were given
+2025-07-31 21:48:46,669 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 21:48:46,670 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-07-31 21:48:53,551 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 21:48:53,552 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-07-31 21:49:07,676 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 21:49:07,677 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-07-31 21:49:13,013 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 21:49:13,015 - discord.client - INFO - logging in using static token
+2025-07-31 21:49:13,608 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 21:49:14,129 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 21:49:14,425 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 9a4e630c090013d01b28ccbeddb980f4).
+2025-07-31 21:49:16,459 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 21:49:16,459 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 21:50:39,617 - root - ERROR - خطأ في اختيار المنتج: 'ProductDropdown' object has no attribute 'handle_credit_selection_ephemeral'
+2025-07-31 21:50:42,456 - root - ERROR - خطأ في اختيار المنتج: 'ProductDropdown' object has no attribute 'handle_effects_selection_ephemeral'
+2025-07-31 21:50:45,139 - root - ERROR - خطأ في اختيار المنتج: 'ProductDropdown' object has no attribute 'handle_nitro_new_selection_ephemeral'
+2025-07-31 21:50:47,712 - root - ERROR - خطأ في اختيار المنتج: 'ProductDropdown' object has no attribute 'handle_visa_selection_ephemeral'
+2025-07-31 21:51:36,735 - root - ERROR - خطأ في اختيار المنتج: 'ProductDropdown' object has no attribute 'handle_credit_selection_ephemeral'
+2025-07-31 21:53:10,341 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 21:53:10,341 - discord.client - INFO - logging in using static token
+2025-07-31 21:53:10,898 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 21:53:11,224 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 21:53:11,552 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 66e48e529878a972b5fe5d95631d0368).
+2025-07-31 21:53:13,591 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 21:53:13,592 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 21:58:39,489 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 21:58:39,489 - discord.client - INFO - logging in using static token
+2025-07-31 21:58:40,242 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 21:58:40,633 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 21:58:41,064 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 5646223ebbff64f2aade99d34add57c4).
+2025-07-31 21:58:43,098 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 21:58:43,098 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 22:03:51,813 - root - ERROR - خطأ في اختيار المنتج: 'ProductDropdown' object has no attribute 'handle_accounts_selection_ephemeral'
+2025-07-31 22:03:57,459 - root - ERROR - خطأ في اختيار المنتج: 'ProductDropdown' object has no attribute 'handle_accounts_selection_ephemeral'
+2025-07-31 22:04:15,474 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 22:04:15,474 - discord.client - INFO - logging in using static token
+2025-07-31 22:04:15,943 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 22:04:16,361 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 22:04:16,791 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 90a9180d8e7f65a10a1e557e9e62628d).
+2025-07-31 22:04:18,833 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 22:04:18,834 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 22:07:47,712 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 22:07:47,719 - discord.client - INFO - logging in using static token
+2025-07-31 22:07:50,023 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 22:07:50,428 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 22:07:50,799 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 81e896b54053a72b33d87f99022e1abc).
+2025-07-31 22:07:52,847 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 22:07:52,849 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 22:08:25,719 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 22:08:25,721 - discord.client - INFO - logging in using static token
+2025-07-31 22:08:26,204 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 22:08:26,562 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 22:08:26,854 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: bca81407755e7c5f76648f7868836ac5).
+2025-07-31 22:08:28,890 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 22:08:28,891 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 22:38:45,727 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 22:38:45,732 - discord.client - INFO - logging in using static token
+2025-07-31 22:38:46,298 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 22:38:46,647 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 22:38:46,968 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: c56350b4868d0ee3f8e7ee8a22f0644f).
+2025-07-31 22:38:49,001 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 22:38:49,001 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 22:41:24,041 - root - ERROR - خطأ في اختيار المنتج: 'ProductDropdown' object has no attribute 'update_ticket_product'
+2025-07-31 22:42:11,840 - root - ERROR - خطأ في اختيار المنتج: 'ProductDropdown' object has no attribute 'update_ticket_product'
+2025-07-31 22:42:14,441 - root - ERROR - خطأ في اختيار المنتج: 'ProductDropdown' object has no attribute 'update_ticket_product'
+2025-07-31 22:42:16,967 - root - ERROR - خطأ في اختيار المنتج: 'ProductDropdown' object has no attribute 'update_ticket_product'
+2025-07-31 22:44:08,163 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 22:44:08,163 - discord.client - INFO - logging in using static token
+2025-07-31 22:44:08,768 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 22:44:09,140 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 22:44:09,467 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 7c7c2fec83154f7dee9ab75d5b1d5e5e).
+2025-07-31 22:44:11,497 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 22:44:11,497 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 22:44:28,822 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 22:44:28,823 - discord.client - INFO - logging in using static token
+2025-07-31 22:44:29,512 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 22:45:09,216 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 22:45:09,495 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: ab2a1926216f59c78dc8b293e3270b75).
+2025-07-31 22:45:11,529 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 22:45:11,529 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 22:52:34,148 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 22:52:34,148 - discord.client - INFO - logging in using static token
+2025-07-31 22:52:34,724 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 22:52:35,012 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 22:52:35,386 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: f4de1a78234f20a137d4e1183744eddc).
+2025-07-31 22:52:37,430 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 22:52:37,431 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 22:59:33,296 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 22:59:33,296 - discord.client - INFO - logging in using static token
+2025-07-31 22:59:33,859 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 22:59:34,280 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 22:59:34,586 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 4d092d43341756d9cc1ccc7f0289e26e).
+2025-07-31 22:59:36,616 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 22:59:36,617 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 23:03:50,564 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-07-31 23:03:50,566 - discord.client - INFO - logging in using static token
+2025-07-31 23:03:51,128 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-07-31 23:03:51,401 - root - INFO - تم مزامنة 4 أمر slash
+2025-07-31 23:03:51,825 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 49a9a18928c6c3fe874d13b2e1afd158).
+2025-07-31 23:03:53,863 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-07-31 23:03:53,863 - root - INFO - Bot ID: 1297531770773700608
+2025-07-31 23:04:43,544 - root - ERROR - خطأ في اختيار المنتج: EffectRequestView.__init__() missing 1 required positional argument: 'channel'
+2025-08-01 09:11:36,674 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 09:11:36,675 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-08-01 09:11:49,466 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 09:11:49,466 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-08-01 09:12:05,998 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 09:12:05,999 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-08-01 09:12:30,758 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 09:12:30,760 - discord.client - INFO - logging in using static token
+2025-08-01 09:12:31,561 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 09:12:31,811 - root - INFO - تم مزامنة 4 أمر slash
+2025-08-01 09:12:32,037 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 296896339c6afe8e30b51739c8b11918).
+2025-08-01 09:12:34,081 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-01 09:12:34,081 - root - INFO - Bot ID: 1297531770773700608
+2025-08-01 09:13:20,885 - root - ERROR - خطأ في اختيار المنتج: 404 Not Found (error code: 10062): Unknown interaction
+2025-08-01 09:13:20,954 - discord.ui.view - ERROR - Ignoring exception in view <ProductSelectionView timeout=None children=1> for item <ProductDropdown placeholder='اختر نوع المنتج...' min_values=1 max_values=1 disabled=False>
+Traceback (most recent call last):
+  File "/home/runner/workspace/bot/views/store_views.py", line 211, in callback
+    await self.handle_accounts_selection_ephemeral(interaction)
+  File "/home/runner/workspace/bot/views/store_views.py", line 278, in handle_accounts_selection_ephemeral
+    await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 224, in request
+    raise NotFound(response, data)
+discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/ui/view.py", line 435, in _scheduled_task
+    await item.callback(interaction)
+  File "/home/runner/workspace/bot/views/store_views.py", line 217, in callback
+    await interaction.response.send_message(
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 224, in request
+    raise NotFound(response, data)
+discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+2025-08-01 09:17:31,266 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 09:17:31,266 - discord.client - INFO - logging in using static token
+2025-08-01 09:17:31,757 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 09:17:32,203 - root - INFO - تم مزامنة 4 أمر slash
+2025-08-01 09:17:32,386 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: a7714d8f662ef1edfc448d50b78c272d).
+2025-08-01 09:17:34,417 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-01 09:17:34,417 - root - INFO - Bot ID: 1297531770773700608
+2025-08-01 09:17:49,966 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 09:17:49,967 - discord.client - INFO - logging in using static token
+2025-08-01 09:17:50,378 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 09:18:32,135 - root - INFO - تم مزامنة 4 أمر slash
+2025-08-01 09:18:32,833 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 692fe2fea605ef575b1a4b3d4a01038c).
+2025-08-01 09:18:34,895 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-01 09:18:34,898 - root - INFO - Bot ID: 1297531770773700608
+2025-08-01 09:19:17,078 - root - ERROR - خطأ في اختيار المنتج: 400 Bad Request (error code: 40060): Interaction has already been acknowledged.
+2025-08-01 09:19:17,133 - discord.ui.view - ERROR - Ignoring exception in view <ProductSelectionView timeout=None children=1> for item <ProductDropdown placeholder=None min_values=1 max_values=1 disabled=False>
+Traceback (most recent call last):
+  File "/home/runner/workspace/bot/views/store_views.py", line 211, in callback
+    await self.handle_accounts_selection_ephemeral(interaction)
+  File "/home/runner/workspace/bot/views/store_views.py", line 284, in handle_accounts_selection_ephemeral
+    await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 226, in request
+    raise HTTPException(response, data)
+discord.errors.HTTPException: 400 Bad Request (error code: 40060): Interaction has already been acknowledged.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/ui/view.py", line 435, in _scheduled_task
+    await item.callback(interaction)
+  File "/home/runner/workspace/bot/views/store_views.py", line 223, in callback
+    await interaction.response.send_message(
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 226, in request
+    raise HTTPException(response, data)
+discord.errors.HTTPException: 400 Bad Request (error code: 40060): Interaction has already been acknowledged.
+2025-08-01 09:19:20,770 - root - ERROR - خطأ في اختيار المنتج: 'ProductDropdown' object has no attribute 'handle_nitro_new_selection_ephemeral'
+2025-08-01 09:26:35,160 - root - ERROR - خطأ في اختيار المنتج: 'ProductDropdown' object has no attribute 'handle_visa_selection_ephemeral'
+2025-08-01 09:26:38,521 - root - ERROR - خطأ في اختيار المنتج: 'ProductDropdown' object has no attribute 'handle_posts_selection_ephemeral'
+2025-08-01 09:26:41,615 - root - ERROR - خطأ في اختيار المنتج: 'ProductDropdown' object has no attribute 'handle_nitro_new_selection_ephemeral'
+2025-08-01 09:30:33,020 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 09:30:33,021 - discord.client - INFO - logging in using static token
+2025-08-01 09:30:33,777 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 09:30:34,060 - root - INFO - تم مزامنة 4 أمر slash
+2025-08-01 09:30:34,258 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 4c9471cd59a5fad153198d5ca2305873).
+2025-08-01 09:30:36,326 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-01 09:30:36,326 - root - INFO - Bot ID: 1297531770773700608
+2025-08-01 09:33:16,424 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 09:33:16,425 - discord.client - INFO - logging in using static token
+2025-08-01 09:33:17,097 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 09:33:17,284 - root - INFO - تم مزامنة 4 أمر slash
+2025-08-01 09:33:17,481 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 1e0704c4ad1f2568b4594331bdadf63d).
+2025-08-01 09:33:19,511 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-01 09:33:19,511 - root - INFO - Bot ID: 1297531770773700608
+2025-08-01 09:34:05,451 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-01 09:34:11,238 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-01 09:34:17,641 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-01 09:34:24,631 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-01 09:35:26,711 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-01 09:40:05,848 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 09:40:05,856 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-08-01 09:40:16,151 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 09:40:16,153 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-08-01 09:40:27,306 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 09:40:27,307 - discord.client - INFO - logging in using static token
+2025-08-01 09:40:27,673 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 09:40:27,830 - root - INFO - تم مزامنة 4 أمر slash
+2025-08-01 09:40:28,440 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 115b4db1e71a8095d0204461b1c6e63e).
+2025-08-01 09:40:30,473 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-01 09:40:30,474 - root - INFO - Bot ID: 1297531770773700608
+2025-08-01 09:41:16,446 - root - ERROR - خطأ في اختيار المنتج: 404 Not Found (error code: 10062): Unknown interaction
+2025-08-01 09:41:16,513 - discord.ui.view - ERROR - Ignoring exception in view <ProductSelectionView timeout=None children=1> for item <ProductDropdown placeholder=None min_values=1 max_values=1 disabled=False>
+Traceback (most recent call last):
+  File "/home/runner/workspace/bot/views/store_views.py", line 219, in callback
+    await self.handle_other_selection_ephemeral(interaction)
+  File "/home/runner/workspace/bot/views/store_views.py", line 357, in handle_other_selection_ephemeral
+    await interaction.response.send_modal(modal)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1220, in send_modal
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 224, in request
+    raise NotFound(response, data)
+discord.errors.NotFound: 404 Not Found (error code: 10062): Unknown interaction
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/ui/view.py", line 435, in _scheduled_task
+    await item.callback(interaction)
+  File "/home/runner/workspace/bot/views/store_views.py", line 223, in callback
+    await interaction.response.send_message(
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/interactions.py", line 1004, in send_message
+    response = await adapter.create_interaction_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/discord/webhook/async_.py", line 226, in request
+    raise HTTPException(response, data)
+discord.errors.HTTPException: 400 Bad Request (error code: 40060): Interaction has already been acknowledged.
+2025-08-01 09:46:14,759 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 09:46:14,760 - discord.client - INFO - logging in using static token
+2025-08-01 09:46:15,256 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 09:46:15,577 - root - INFO - تم مزامنة 4 أمر slash
+2025-08-01 09:46:15,812 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 8763785655114dcde116d64f29ba78a1).
+2025-08-01 09:46:17,839 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-01 09:46:17,846 - root - INFO - Bot ID: 1297531770773700608
+2025-08-01 09:48:24,170 - root - ERROR - خطأ في اختيار المنتج: 400 Bad Request (error code: 50035): Invalid Form Body
+In data.components.0.components.1.emoji.name: Invalid emoji
+2025-08-01 09:48:52,210 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 09:48:52,211 - discord.client - INFO - logging in using static token
+2025-08-01 09:48:52,664 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 09:48:52,933 - root - INFO - تم مزامنة 4 أمر slash
+2025-08-01 09:48:53,134 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: aa9c2e4e18155abf95a1bac274acc919).
+2025-08-01 09:48:55,165 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-01 09:48:55,165 - root - INFO - Bot ID: 1297531770773700608
+2025-08-01 09:50:10,518 - root - ERROR - خطأ في إنهاء اختيار البوستات: name 'PaymentMethodView' is not defined
+2025-08-01 09:50:12,641 - root - ERROR - خطأ في إنهاء اختيار البوستات: name 'PaymentMethodView' is not defined
+2025-08-01 09:51:48,747 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 09:51:48,750 - discord.client - INFO - logging in using static token
+2025-08-01 09:51:49,148 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 09:51:49,389 - root - INFO - تم مزامنة 4 أمر slash
+2025-08-01 09:51:49,629 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 904f6c8d43036a4c47a07c5942bae51c).
+2025-08-01 09:51:51,659 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-01 09:51:51,659 - root - INFO - Bot ID: 1297531770773700608
+2025-08-01 09:55:58,588 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 09:55:58,592 - discord.client - INFO - logging in using static token
+2025-08-01 09:55:59,122 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 09:55:59,451 - root - INFO - تم مزامنة 4 أمر slash
+2025-08-01 09:55:59,954 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 9064b0e1d46f61eb2e0e4dd2b64f8532).
+2025-08-01 09:56:01,985 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-01 09:56:01,985 - root - INFO - Bot ID: 1297531770773700608
+2025-08-01 09:58:10,932 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 09:58:10,933 - discord.client - INFO - logging in using static token
+2025-08-01 09:58:11,357 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 09:58:11,596 - root - INFO - تم مزامنة 4 أمر slash
+2025-08-01 09:58:11,897 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 6f854c866a110e8676afec33999d0a1a).
+2025-08-01 09:58:13,936 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-01 09:58:13,936 - root - INFO - Bot ID: 1297531770773700608
+2025-08-01 10:00:53,518 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-01 10:01:13,281 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-01 10:06:00,632 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 10:06:00,634 - discord.client - INFO - logging in using static token
+2025-08-01 10:06:01,148 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 10:06:01,332 - root - INFO - تم مزامنة 4 أمر slash
+2025-08-01 10:06:01,593 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 61a46155dae20d232c9ce5b1ef01c285).
+2025-08-01 10:06:03,633 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-01 10:06:03,633 - root - INFO - Bot ID: 1297531770773700608
+2025-08-01 10:15:10,414 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 10:15:10,417 - discord.client - INFO - logging in using static token
+2025-08-01 10:15:10,907 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 10:15:11,199 - root - INFO - تم مزامنة 4 أمر slash
+2025-08-01 10:15:11,378 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: df29e504d67947f4cb96cc70ca0da70c).
+2025-08-01 10:15:13,421 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-01 10:15:13,421 - root - INFO - Bot ID: 1297531770773700608
+2025-08-01 10:17:53,918 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 10:17:53,919 - discord.client - INFO - logging in using static token
+2025-08-01 10:17:54,802 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 10:17:55,166 - root - INFO - تم مزامنة 6 أمر slash
+2025-08-01 10:17:55,373 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: f60bcf88c80e2864cf9045bbc6dbc937).
+2025-08-01 10:17:57,412 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-01 10:17:57,412 - root - INFO - Bot ID: 1297531770773700608
+2025-08-01 10:20:38,292 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 10:20:38,293 - discord.client - INFO - logging in using static token
+2025-08-01 10:20:38,732 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 10:20:38,952 - root - INFO - تم مزامنة 6 أمر slash
+2025-08-01 10:20:39,189 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: ad934e4ad0ba22044f332f6724abcd05).
+2025-08-01 10:20:41,221 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-01 10:20:41,221 - root - INFO - Bot ID: 1297531770773700608
+2025-08-01 10:26:12,664 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 10:26:12,666 - discord.client - INFO - logging in using static token
+2025-08-01 10:26:13,383 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 10:26:13,725 - root - INFO - تم مزامنة 6 أمر slash
+2025-08-01 10:26:13,985 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: cfcd8fe4fee1588f7918bc9a686cd0e5).
+2025-08-01 10:26:16,020 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-01 10:26:16,021 - root - INFO - Bot ID: 1297531770773700608
+2025-08-01 10:26:39,417 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 10:26:39,420 - discord.client - INFO - logging in using static token
+2025-08-01 10:26:39,941 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 10:26:56,646 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-01 10:26:56,647 - discord.client - INFO - logging in using static token
+2025-08-01 10:26:57,124 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-01 10:27:43,626 - root - INFO - تم مزامنة 6 أمر slash
+2025-08-01 10:27:43,845 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 942faaf3bb453fc89af27b9ad71a0236).
+2025-08-01 10:27:45,873 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-01 10:27:45,873 - root - INFO - Bot ID: 1297531770773700608
+2025-08-01 10:56:15,727 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-01 10:56:18,406 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-01 10:56:25,713 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-01 10:56:44,989 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-01 10:56:48,776 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-01 10:56:52,571 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-02 07:26:21,080 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-02 07:26:21,085 - discord.client - INFO - logging in using static token
+2025-08-02 07:26:21,661 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-02 07:26:22,005 - root - INFO - تم مزامنة 6 أمر slash
+2025-08-02 07:26:22,226 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: ef38345abb4683d59ca970b90aeefde6).
+2025-08-02 07:26:24,259 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-02 07:26:24,260 - root - INFO - Bot ID: 1297531770773700608
+2025-08-02 07:36:43,493 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-02 07:36:43,494 - discord.client - INFO - logging in using static token
+2025-08-02 07:36:43,983 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-02 07:36:44,182 - root - INFO - تم مزامنة 6 أمر slash
+2025-08-02 07:36:44,395 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: d3e19a0c49d3b8a685fcbc911bc78f16).
+2025-08-02 07:36:46,421 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-02 07:36:46,421 - root - INFO - Bot ID: 1297531770773700608
+2025-08-02 07:37:43,621 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-02 07:37:45,039 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-02 07:37:51,379 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-02 07:38:03,173 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-02 07:41:35,797 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-02 07:41:35,801 - discord.client - INFO - logging in using static token
+2025-08-02 07:41:36,248 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-02 07:41:36,502 - root - INFO - تم مزامنة 6 أمر slash
+2025-08-02 07:41:36,702 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 7220e32cfcf910ff087b6545ba6e73c1).
+2025-08-02 07:41:38,750 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-02 07:41:38,750 - root - INFO - Bot ID: 1297531770773700608
+2025-08-02 07:44:34,987 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-02 07:44:59,758 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-02 07:45:17,494 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-02 07:48:58,259 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-02 07:48:58,264 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-08-02 07:56:34,837 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-02 07:56:34,843 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-08-02 07:56:51,582 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-02 07:56:51,582 - root - ERROR - DISCORD_TOKEN غير موجود في متغيرات البيئة
+2025-08-02 07:57:03,885 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-02 07:57:03,886 - discord.client - INFO - logging in using static token
+2025-08-02 07:57:04,353 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-02 07:57:04,590 - root - INFO - تم مزامنة 6 أمر slash
+2025-08-02 07:57:04,915 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 3091055054653e9be688fb2f2005b4df).
+2025-08-02 07:57:06,942 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-02 07:57:06,943 - root - INFO - Bot ID: 1297531770773700608
+2025-08-02 07:57:54,970 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-02 07:58:42,015 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-02 07:58:42,015 - discord.client - INFO - logging in using static token
+2025-08-02 07:58:42,502 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-02 07:58:42,771 - root - INFO - تم مزامنة 6 أمر slash
+2025-08-02 07:58:42,982 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 002c4ddc933bb32dd6138aaa13a49df2).
+2025-08-02 07:58:45,032 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-02 07:58:45,032 - root - INFO - Bot ID: 1297531770773700608
+2025-08-02 07:59:27,781 - root - ERROR - خطأ في تحديد السعر وتغيير اسم التذكرة: 'int' object is not subscriptable
+2025-08-02 08:00:39,147 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-02 08:00:39,148 - discord.client - INFO - logging in using static token
+2025-08-02 08:00:39,789 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-02 08:00:40,013 - root - INFO - تم مزامنة 6 أمر slash
+2025-08-02 08:00:41,678 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 83ad5fab25182a72ef4446c4578481d6).
+2025-08-02 08:00:43,703 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-02 08:00:43,704 - root - INFO - Bot ID: 1297531770773700608
+2025-08-02 08:02:12,127 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-02 08:02:12,127 - discord.client - INFO - logging in using static token
+2025-08-02 08:02:12,579 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-02 08:02:12,816 - root - INFO - تم مزامنة 6 أمر slash
+2025-08-02 08:02:13,054 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: e5849e923b5dbf8adf92f925159f66dc).
+2025-08-02 08:02:15,077 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-02 08:02:15,077 - root - INFO - Bot ID: 1297531770773700608
+2025-08-02 08:02:25,401 - root - INFO - بيانات التذكرة: اسم المنتج=افكتات, اسم الافكت=غضب, سعر الافكت=None
+2025-08-02 08:02:37,769 - root - INFO - بيانات التذكرة: اسم المنتج=افكتات, اسم الافكت=غضب, سعر الافكت=None
+2025-08-02 08:02:37,769 - root - INFO - محاولة معالجة السعر: -close
+2025-08-02 08:02:37,769 - root - INFO - خطأ في تحويل السعر: could not convert string to float: '-close'
+2025-08-02 08:02:51,422 - root - INFO - بيانات التذكرة: اسم المنتج=افكتات, اسم الافكت=None, سعر الافكت=None
+2025-08-02 08:02:57,615 - root - INFO - بيانات التذكرة: اسم المنتج=افكتات, اسم الافكت=غضب, سعر الافكت=None
+2025-08-02 08:05:07,262 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-08-02 08:05:07,265 - discord.client - INFO - logging in using static token
+2025-08-02 08:05:07,679 - root - INFO - تم تهيئة قاعدة البيانات بنجاح
+2025-08-02 08:05:07,945 - root - INFO - تم مزامنة 6 أمر slash
+2025-08-02 08:05:08,177 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 0fa87cc159c83a42b0f41ee1087d226a).
+2025-08-02 08:05:10,208 - root - INFO - SYSTEM#8735 متصل ومستعد!
+2025-08-02 08:05:10,208 - root - INFO - Bot ID: 1297531770773700608
+2025-08-02 08:06:05,000 - root - INFO - بيانات التذكرة: اسم المنتج=افكتات, اسم الافكت=غضب, سعر الافكت=None
+2025-08-02 08:06:05,000 - root - INFO - محاولة معالجة السعر: 5
+2025-08-02 08:06:05,000 - root - INFO - السعر صحيح: 5.0
+2025-08-02 08:06:13,416 - root - INFO - بيانات التذكرة: اسم المنتج=افكتات, اسم الافكت=غضب, سعر الافكت=5.0
