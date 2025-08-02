@@ -258,45 +258,12 @@ class ProductDropdown(discord.ui.Select):
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
     async def handle_effects_selection_ephemeral(self, interaction: discord.Interaction):
-        """Handle effects product selection with public message"""
-        embed = discord.Embed(
-            title="🏠 لقد اخترت قسم الافكتات",
-            description="الرجاء اتباع الخطوات التالية بالترتيب:",
-            color=discord.Color.green()
-        )
-        
-        # إضافة صورة القسم
-        file_path = "bot/assets/category_images/features.jpg"
-        try:
-            file = discord.File(file_path, filename="features.jpg")
-            embed.set_image(url="attachment://features.jpg")
-        except:
-            file = None
-        
-        embed.add_field(
-            name="📝 الخطوة الأولى",
-            value="**اكتب اسم الافكت المطلوب**\nمثال: `Angry Birds Effect`",
-            inline=False
-        )
-        
-        embed.add_field(
-            name="💡 ملاحظات مهمة",
-            value="""
-            • سيتم طلب المعلومات خطوة بخطوة
-            • ستحذف رسائلك بعد كل خطوة تلقائياً
-            • اسم التذكرة سيتغير لـ `effect-اسم-سعر`
-            """,
-            inline=False
-        )
-        
+        """Handle effects product selection with simple message"""
         # Update ticket with product info
-        await self.update_ticket_product(interaction, "افكتات", "في انتظار تحديد نوع الافكت والسعر")
+        await self.update_ticket_product(interaction, "افكتات", "في انتظار اسم الافكت")
         
-        # Send as public message instead of ephemeral
-        if file:
-            await interaction.response.send_message(embed=embed, file=file)
-        else:
-            await interaction.response.send_message(embed=embed)
+        # Send simple message asking for effect name
+        await interaction.response.send_message("اكتب اسم الافكت")
     
 
     async def handle_nitro_new_selection_ephemeral(self, interaction: discord.Interaction):

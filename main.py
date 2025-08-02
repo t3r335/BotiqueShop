@@ -160,21 +160,8 @@ class DiscordStoreBot(commands.Bot):
             except:
                 pass
             
-            # Send price request
-            embed = discord.Embed(
-                title="✅ تم حفظ اسم الافكت",
-                description=f"**اسم الافكت:** {name}\n\n**الخطوة التالية:** اكتب سعر الافكت بالدولار\nمثال: `5`",
-                color=discord.Color.blue()
-            )
-            
-            bot_msg = await message.channel.send(embed=embed)
-            
-            # Delete bot message after 10 seconds
-            await asyncio.sleep(10)
-            try:
-                await bot_msg.delete()
-            except:
-                pass
+            # Send simple price request
+            await message.channel.send("اكتب سعر الافكت")
                 
         except Exception as e:
             logging.error(f"خطأ في تحديد اسم الافكت: {e}")
@@ -194,21 +181,8 @@ class DiscordStoreBot(commands.Bot):
             except:
                 pass
             
-            # Send image request
-            embed = discord.Embed(
-                title="✅ تم حفظ سعر الافكت",
-                description=f"**السعر:** ${int(price)}\n\n**الخطوة الأخيرة:** ارسل صورة الافكت",
-                color=discord.Color.blue()
-            )
-            
-            bot_msg = await message.channel.send(embed=embed)
-            
-            # Delete bot message after 10 seconds
-            await asyncio.sleep(10)
-            try:
-                await bot_msg.delete()
-            except:
-                pass
+            # Send simple image request
+            await message.channel.send("ارسل صورة الافكت")
                 
         except Exception as e:
             logging.error(f"خطأ في تحديد سعر الافكت: {e}")
@@ -216,23 +190,23 @@ class DiscordStoreBot(commands.Bot):
     async def handle_effect_image(self, message, effect_name, effect_price):
         """Handle effect image upload and complete the process"""
         try:
+            # Save image URL from the attachment
+            image_url = message.attachments[0].url if message.attachments else None
+            
             # Update that image was sent
             await self.db.execute_query(
                 'UPDATE tickets SET effect_image_sent = 1 WHERE channel_id = ?',
                 (message.channel.id,)
             )
             
-            # Delete user message with image
-            try:
-                await message.delete()
-            except:
-                pass
+            # Delete ALL messages in the channel except the initial ticket message
+            await self.clear_ticket_messages(message.channel)
             
             # Rename ticket channel
             new_name = f"effect-{effect_name}-{int(effect_price)}"
             await message.channel.edit(name=new_name)
             
-            # Create final summary embed
+            # Create final summary embed with image
             embed = discord.Embed(
                 title="✅ تم إكمال طلب الافكت بنجاح",
                 description="جميع المعلومات المطلوبة تم استلامها",
@@ -249,6 +223,10 @@ class DiscordStoreBot(commands.Bot):
                 """,
                 inline=False
             )
+            
+            # Add the effect image to embed if available
+            if image_url:
+                embed.set_image(url=image_url)
             
             embed.add_field(
                 name="⏭️ الخطوة التالية",
@@ -268,6 +246,27 @@ class DiscordStoreBot(commands.Bot):
             
         except Exception as e:
             logging.error(f"خطأ في معالجة صورة الافكت: {e}")
+    
+    async def clear_ticket_messages(self, channel):
+        """Clear all messages in ticket channel except initial ticket creation message"""
+        try:
+            # Get all messages from channel
+            messages = []
+            async for msg in channel.history(limit=100):
+                # Keep the first message (ticket creation) and delete the rest
+                if len(messages) > 0:  # Skip the first message
+                    messages.append(msg)
+            
+            # Delete messages in batches
+            for msg in messages:
+                try:
+                    await msg.delete()
+                    await asyncio.sleep(0.1)  # Small delay to avoid rate limiting
+                except:
+                    pass
+                    
+        except Exception as e:
+            logging.error(f"خطأ في حذف رسائل التذكرة: {e}")
     
     def clean_effect_name(self, name):
         """Clean effect name for channel naming"""

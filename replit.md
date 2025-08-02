@@ -45,6 +45,11 @@ This is a comprehensive Discord store bot designed to manage an online store dir
 - **NEW: Step-by-step effects workflow with automatic message deletion for clean tickets**
 - **NEW: Sequential data collection: name → price → image with guided prompts**
 - **NEW: Auto-cleanup system removing user and bot messages after each step**
+- **UPDATED: Simplified effects workflow with minimal messaging (Updated August 2, 2025)**
+  - When selecting "افكتات" section: Bot asks "اكتب اسم الافكت" (no extra text)
+  - After entering name: Bot asks "اكتب سعر الافكت" (no extra text) 
+  - After entering price: Bot asks "ارسل صورة الافكت" (no extra text)
+  - After image upload: All messages deleted, ticket renamed to "effect-name-price", final embed with all details and image displayed
 
 ✅ **RUNNING AND OPERATIONAL (Last Updated: August 1, 2025):**
 - ✅ Bot successfully connected to Discord Gateway and fully operational
