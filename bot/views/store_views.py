@@ -258,10 +258,10 @@ class ProductDropdown(discord.ui.Select):
         await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
     
     async def handle_effects_selection_ephemeral(self, interaction: discord.Interaction):
-        """Handle effects product selection with ephemeral message"""
+        """Handle effects product selection with public message"""
         embed = discord.Embed(
             title="🏠 لقد اخترت قسم الافكتات",
-            description="الرجاء كتابة نوع الافكت المطلوب والسعر (مثال: افكت 5 دولار).",
+            description="الرجاء اتباع الخطوات التالية بالترتيب:",
             color=discord.Color.green()
         )
         
@@ -274,25 +274,34 @@ class ProductDropdown(discord.ui.Select):
             file = None
         
         embed.add_field(
-            name="📋 أمثلة على الافكتات المتوفرة",
-            value="• Photoshop Actions\n• Design Templates\n• Stock Photos\n• Video Effects\n• وأكثر...",
+            name="📝 الخطوات المطلوبة",
+            value="""
+            **1️⃣ اكتب اسم الافكت المطلوب**
+            مثال: `Angry Birds Effect`
+            
+            **2️⃣ اكتب سعر الافكت**
+            مثال: `5` (بالدولار)
+            
+            **3️⃣ ارسل صورة الافكت**
+            صورة توضيحية للافكت المطلوب
+            """,
             inline=False
         )
         
         embed.add_field(
             name="💡 ملاحظة مهمة",
-            value="يرجى كتابة السعر في رسالتك القادمة لتغيير اسم التذكرة تلقائياً (مثال: Effect-5)",
+            value="سيتم تغيير اسم التذكرة تلقائياً عند إرسال المعلومات\nمثال: `angry-5`",
             inline=False
         )
         
         # Update ticket with product info
         await self.update_ticket_product(interaction, "افكتات", "في انتظار تحديد نوع الافكت والسعر")
         
-        view = EffectsDetailsView()
+        # Send as public message instead of ephemeral
         if file:
-            await interaction.response.send_message(embed=embed, view=view, file=file, ephemeral=True)
+            await interaction.response.send_message(embed=embed, file=file)
         else:
-            await interaction.response.send_message(embed=embed, view=view, ephemeral=True)
+            await interaction.response.send_message(embed=embed)
     
 
     async def handle_nitro_new_selection_ephemeral(self, interaction: discord.Interaction):

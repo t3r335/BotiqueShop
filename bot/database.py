@@ -76,11 +76,30 @@ class Database:
                         product_details TEXT,
                         price REAL,
                         payment_method TEXT,
+                        effect_name TEXT,
+                        effect_price REAL,
+                        effect_image_sent INTEGER DEFAULT 0,
                         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                         closed_at TIMESTAMP,
                         closed_by INTEGER
                     )
                 ''')
+                
+                # Add new columns for effects if they don't exist
+                try:
+                    cursor.execute('ALTER TABLE tickets ADD COLUMN effect_name TEXT')
+                except sqlite3.OperationalError:
+                    pass  # Column already exists
+                
+                try:
+                    cursor.execute('ALTER TABLE tickets ADD COLUMN effect_price REAL')
+                except sqlite3.OperationalError:
+                    pass  # Column already exists
+                
+                try:
+                    cursor.execute('ALTER TABLE tickets ADD COLUMN effect_image_sent INTEGER DEFAULT 0')
+                except sqlite3.OperationalError:
+                    pass  # Column already exists
                 
                 # Product availability table
                 cursor.execute('''

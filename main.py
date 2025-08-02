@@ -75,6 +75,145 @@ class DiscordStoreBot(commands.Bot):
         )
     
     async def on_message(self, message):
+        """Handle incoming messages"""
+        # Ignore bot messages
+        if message.author.bot:
+            return
+            
+        # Check if message is in a ticket channel
+        if (message.channel and 
+            isinstance(message.channel, discord.TextChannel) and 
+            message.channel.name.startswith('ticket-')):
+            
+            await self.handle_ticket_message(message)
+        
+        # Process commands
+        await self.process_commands(message)
+    
+    async def handle_ticket_message(self, message):
+        """Handle messages in ticket channels for effects tracking"""
+        try:
+            # Check if ticket is waiting for effects details
+            query = '''
+                SELECT product_name, product_details, effect_name, effect_price, effect_image_sent 
+                FROM tickets 
+                WHERE channel_id = ?
+            '''
+            result = await self.db.execute_query(query, (message.channel.id,))
+            
+            if not result:
+                return
+                
+            ticket_data = result[0]
+            product_name = ticket_data[0]
+            product_details = ticket_data[1]
+            effect_name = ticket_data[2]
+            effect_price = ticket_data[3]
+            effect_image_sent = ticket_data[4]
+            
+            # Only process if this is an effects ticket
+            if product_name != "افكتات":
+                return
+            
+            # Check if message contains attachment (image)
+            if message.attachments:
+                # Update that image was sent
+                await self.db.execute_query(
+                    'UPDATE tickets SET effect_image_sent = 1 WHERE channel_id = ?',
+                    (message.channel.id,)
+                )
+                
+                # If we have name and price, rename the channel
+                if effect_name and effect_price:
+                    await self.rename_effect_ticket(message.channel, effect_name, effect_price)
+                    
+                return
+            
+            # Process text messages for effect name and price
+            content = message.content.strip()
+            
+            # Skip if empty or too short
+            if len(content) < 2:
+                return
+            
+            # Check if it's a price (number)
+            try:
+                price = float(content)
+                if 0 < price <= 1000:  # Reasonable price range
+                    # Update effect price
+                    await self.db.execute_query(
+                        'UPDATE tickets SET effect_price = ? WHERE channel_id = ?',
+                        (price, message.channel.id)
+                    )
+                    
+                    # Check if we have name too, then rename
+                    if effect_name:
+                        await self.rename_effect_ticket(message.channel, effect_name, price)
+                    
+                    return
+            except ValueError:
+                pass
+            
+            # If not a price, treat as effect name
+            if not effect_name and len(content) > 2:
+                # Clean the name for channel naming
+                clean_name = self.clean_effect_name(content)
+                
+                # Update effect name
+                await self.db.execute_query(
+                    'UPDATE tickets SET effect_name = ? WHERE channel_id = ?',
+                    (clean_name, message.channel.id)
+                )
+                
+                # Check if we have price too, then rename
+                if effect_price:
+                    await self.rename_effect_ticket(message.channel, clean_name, effect_price)
+                    
+        except Exception as e:
+            logging.error(f"خطأ في معالجة رسالة التذكرة: {e}")
+    
+    def clean_effect_name(self, name):
+        """Clean effect name for channel naming"""
+        # Remove special characters and spaces, keep only letters and numbers
+        import re
+        clean = re.sub(r'[^a-zA-Z0-9\u0600-\u06FF]', '', name.lower())
+        # Limit length
+        return clean[:15] if clean else "effect"
+    
+    async def rename_effect_ticket(self, channel, effect_name, price):
+        """Rename ticket channel with effect name and price"""
+        try:
+            # Create new channel name
+            new_name = f"effect-{effect_name}-{int(price)}"
+            
+            # Rename channel
+            await channel.edit(name=new_name)
+            
+            # Send confirmation message
+            embed = discord.Embed(
+                title="✅ تم تحديث اسم التذكرة",
+                description=f"تم تغيير اسم التذكرة إلى: **{new_name}**",
+                color=discord.Color.green()
+            )
+            
+            embed.add_field(
+                name="تفاصيل الافكت",
+                value=f"**الاسم:** {effect_name}\n**السعر:** ${int(price)}",
+                inline=False
+            )
+            
+            await channel.send(embed=embed)
+            
+            # Update ticket status
+            await self.db.execute_query(
+                'UPDATE tickets SET product_details = ? WHERE channel_id = ?',
+                (f"Afkect: {effect_name} - ${int(price)}", channel.id)
+            )
+            
+        except Exception as e:
+            logging.error(f"خطأ في إعادة تسمية التذكرة: {e}")
+    
+    async def on_message(self, message):
         """Handle messages and auto-rename tickets based on price"""
         if message.author.bot:
             return
