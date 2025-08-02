@@ -111,6 +111,8 @@ class DiscordStoreBot(commands.Bot):
             effect_price = ticket_data['effect_price']
             effect_image_sent = ticket_data['effect_image_sent']
             
+            logging.info(f"بيانات التذكرة: اسم المنتج={product_name}, اسم الافكت={effect_name}, سعر الافكت={effect_price}")
+            
             # Only process if this is an effects ticket
             if product_name != "افكتات":
                 return
@@ -132,12 +134,17 @@ class DiscordStoreBot(commands.Bot):
             
             # Step 2: Effect price (if name is set but price is not)
             if effect_name and not effect_price:
+                logging.info(f"محاولة معالجة السعر: {content}")
                 try:
                     price = float(content)
                     if 0 < price <= 1000:
+                        logging.info(f"السعر صحيح: {price}")
                         await self.handle_effect_price(message, price)
                         return
-                except ValueError:
+                    else:
+                        logging.info(f"السعر خارج النطاق: {price}")
+                except ValueError as e:
+                    logging.info(f"خطأ في تحويل السعر: {e}")
                     pass
                     
         except Exception as e:
