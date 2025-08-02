@@ -42,8 +42,9 @@ This is a comprehensive Discord store bot designed to manage an online store dir
 - **NEW: Category images system - custom banners displayed when selecting product categories**
 - **NEW: Visual enhancement with category-specific images for better user experience**
 - **NEW: Enhanced effects system with automatic ticket renaming based on effect name and price**
-- **NEW: Public message flow for effects requests with step-by-step instructions**
-- **NEW: Smart message parsing to extract effect name, price, and image automatically**
+- **NEW: Step-by-step effects workflow with automatic message deletion for clean tickets**
+- **NEW: Sequential data collection: name → price → image with guided prompts**
+- **NEW: Auto-cleanup system removing user and bot messages after each step**
 
 ✅ **RUNNING AND OPERATIONAL (Last Updated: August 1, 2025):**
 - ✅ Bot successfully connected to Discord Gateway and fully operational

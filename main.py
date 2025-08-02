@@ -99,7 +99,7 @@ class DiscordStoreBot(commands.Bot):
                 FROM tickets 
                 WHERE channel_id = ?
             '''
-            result = await self.db.execute_query(query, (message.channel.id,))
+            result = await self.db.execute_query(query, (message.channel.id,), fetch=True)
             
             if not result:
                 return
@@ -115,62 +115,159 @@ class DiscordStoreBot(commands.Bot):
             if product_name != "افكتات":
                 return
             
-            # Check if message contains attachment (image)
-            if message.attachments:
-                # Update that image was sent
-                await self.db.execute_query(
-                    'UPDATE tickets SET effect_image_sent = 1 WHERE channel_id = ?',
-                    (message.channel.id,)
-                )
-                
-                # If we have name and price, rename the channel
-                if effect_name and effect_price:
-                    await self.rename_effect_ticket(message.channel, effect_name, effect_price)
-                    
+            # Step 3: Image upload
+            if message.attachments and effect_name and effect_price and not effect_image_sent:
+                await self.handle_effect_image(message, effect_name, effect_price)
                 return
             
-            # Process text messages for effect name and price
+            # Process text messages
             content = message.content.strip()
-            
-            # Skip if empty or too short
             if len(content) < 2:
                 return
             
-            # Check if it's a price (number)
-            try:
-                price = float(content)
-                if 0 < price <= 1000:  # Reasonable price range
-                    # Update effect price
-                    await self.db.execute_query(
-                        'UPDATE tickets SET effect_price = ? WHERE channel_id = ?',
-                        (price, message.channel.id)
-                    )
-                    
-                    # Check if we have name too, then rename
-                    if effect_name:
-                        await self.rename_effect_ticket(message.channel, effect_name, price)
-                    
-                    return
-            except ValueError:
-                pass
+            # Step 1: Effect name (if not set)
+            if not effect_name:
+                await self.handle_effect_name(message, content)
+                return
             
-            # If not a price, treat as effect name
-            if not effect_name and len(content) > 2:
-                # Clean the name for channel naming
-                clean_name = self.clean_effect_name(content)
-                
-                # Update effect name
-                await self.db.execute_query(
-                    'UPDATE tickets SET effect_name = ? WHERE channel_id = ?',
-                    (clean_name, message.channel.id)
-                )
-                
-                # Check if we have price too, then rename
-                if effect_price:
-                    await self.rename_effect_ticket(message.channel, clean_name, effect_price)
+            # Step 2: Effect price (if name is set but price is not)
+            if effect_name and not effect_price:
+                try:
+                    price = float(content)
+                    if 0 < price <= 1000:
+                        await self.handle_effect_price(message, price)
+                        return
+                except ValueError:
+                    pass
                     
         except Exception as e:
             logging.error(f"خطأ في معالجة رسالة التذكرة: {e}")
+    
+    async def handle_effect_name(self, message, name):
+        """Handle effect name input"""
+        try:
+            clean_name = self.clean_effect_name(name)
+            
+            # Update effect name
+            await self.db.execute_query(
+                'UPDATE tickets SET effect_name = ? WHERE channel_id = ?',
+                (clean_name, message.channel.id)
+            )
+            
+            # Delete user message
+            try:
+                await message.delete()
+            except:
+                pass
+            
+            # Send price request
+            embed = discord.Embed(
+                title="✅ تم حفظ اسم الافكت",
+                description=f"**اسم الافكت:** {name}\n\n**الخطوة التالية:** اكتب سعر الافكت بالدولار\nمثال: `5`",
+                color=discord.Color.blue()
+            )
+            
+            bot_msg = await message.channel.send(embed=embed)
+            
+            # Delete bot message after 10 seconds
+            await asyncio.sleep(10)
+            try:
+                await bot_msg.delete()
+            except:
+                pass
+                
+        except Exception as e:
+            logging.error(f"خطأ في تحديد اسم الافكت: {e}")
+    
+    async def handle_effect_price(self, message, price):
+        """Handle effect price input"""
+        try:
+            # Update effect price
+            await self.db.execute_query(
+                'UPDATE tickets SET effect_price = ? WHERE channel_id = ?',
+                (price, message.channel.id)
+            )
+            
+            # Delete user message
+            try:
+                await message.delete()
+            except:
+                pass
+            
+            # Send image request
+            embed = discord.Embed(
+                title="✅ تم حفظ سعر الافكت",
+                description=f"**السعر:** ${int(price)}\n\n**الخطوة الأخيرة:** ارسل صورة الافكت",
+                color=discord.Color.blue()
+            )
+            
+            bot_msg = await message.channel.send(embed=embed)
+            
+            # Delete bot message after 10 seconds
+            await asyncio.sleep(10)
+            try:
+                await bot_msg.delete()
+            except:
+                pass
+                
+        except Exception as e:
+            logging.error(f"خطأ في تحديد سعر الافكت: {e}")
+    
+    async def handle_effect_image(self, message, effect_name, effect_price):
+        """Handle effect image upload and complete the process"""
+        try:
+            # Update that image was sent
+            await self.db.execute_query(
+                'UPDATE tickets SET effect_image_sent = 1 WHERE channel_id = ?',
+                (message.channel.id,)
+            )
+            
+            # Delete user message with image
+            try:
+                await message.delete()
+            except:
+                pass
+            
+            # Rename ticket channel
+            new_name = f"effect-{effect_name}-{int(effect_price)}"
+            await message.channel.edit(name=new_name)
+            
+            # Create final summary embed
+            embed = discord.Embed(
+                title="✅ تم إكمال طلب الافكت بنجاح",
+                description="جميع المعلومات المطلوبة تم استلامها",
+                color=discord.Color.green()
+            )
+            
+            embed.add_field(
+                name="📝 تفاصيل الطلب",
+                value=f"""
+                **🏷️ اسم الافكت:** {effect_name}
+                **💰 السعر:** ${int(effect_price)}
+                **📸 الصورة:** تم الاستلام ✅
+                **🎫 اسم التذكرة:** {new_name}
+                """,
+                inline=False
+            )
+            
+            embed.add_field(
+                name="⏭️ الخطوة التالية",
+                value="سيقوم فريق العمل بمراجعة طلبك والرد عليك قريباً",
+                inline=False
+            )
+            
+            embed.set_footer(text="شكراً لاختيارك متجرنا!")
+            
+            await message.channel.send(embed=embed)
+            
+            # Update ticket details
+            await self.db.execute_query(
+                'UPDATE tickets SET product_details = ? WHERE channel_id = ?',
+                (f"Effect: {effect_name} - ${int(effect_price)} - صورة مرفقة", message.channel.id)
+            )
+            
+        except Exception as e:
+            logging.error(f"خطأ في معالجة صورة الافكت: {e}")
     
     def clean_effect_name(self, name):
         """Clean effect name for channel naming"""
