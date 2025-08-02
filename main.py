@@ -105,11 +105,11 @@ class DiscordStoreBot(commands.Bot):
                 return
                 
             ticket_data = result[0]
-            product_name = ticket_data[0]
-            product_details = ticket_data[1]
-            effect_name = ticket_data[2]
-            effect_price = ticket_data[3]
-            effect_image_sent = ticket_data[4]
+            product_name = ticket_data['product_name']
+            product_details = ticket_data['product_details']
+            effect_name = ticket_data['effect_name']
+            effect_price = ticket_data['effect_price']
+            effect_image_sent = ticket_data['effect_image_sent']
             
             # Only process if this is an effects ticket
             if product_name != "افكتات":
