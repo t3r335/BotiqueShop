@@ -124,7 +124,7 @@ class DiscordStoreBot(commands.Bot):
             
             # Process text messages
             content = message.content.strip()
-            if len(content) < 2:
+            if len(content) < 1:
                 return
             
             # Step 1: Effect name (if not set)
